@@ -3,8 +3,10 @@ import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
+// Tolère l'adresse « Data API » copiée telle quelle (…supabase.co/rest/v1/) :
+// la bibliothèque ajoute elle-même les chemins.
+const url = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+const key = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
 
 /** Faux si .env.local n'est pas rempli : l'app affiche alors un écran d'aide. */
 export const isConfigured = Boolean(url && key);
