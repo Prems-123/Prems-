@@ -1,24 +1,20 @@
 import { Tabs } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, type IconName } from '../../components/icons';
+import { Icon } from '../../components/icons';
+import { TABS } from '../../components/nav';
 import { T } from '../../components/ui';
+import { useLayout } from '../../lib/layout';
 import { font, useTheme } from '../../theme/tokens';
-
-const TABS: { name: string; title: string; icon: IconName }[] = [
-  { name: 'index', title: 'Sorties', icon: 'sorties' },
-  { name: 'pronos', title: 'Mes pronos', icon: 'pronos' },
-  { name: 'ligues', title: 'Ligues', icon: 'ligues' },
-  { name: 'profil', title: 'Profil', icon: 'profil' },
-];
 
 export default function TabLayout() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { wide } = useLayout();
   return (
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }}
-      tabBar={({ state, navigateToTab }) => (
+      tabBar={({ state, navigateToTab }) => wide ? null : (
         <View style={{ backgroundColor: c.bg, paddingHorizontal: 12, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 10) }}>
           <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderWidth: 2, borderColor: c.stroke, borderRadius: 22, padding: 6 }}>
             {state.routes.map((route, i) => {

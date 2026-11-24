@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { AlbumRow } from '../../components/album';
 import { Screen } from '../../components/Screen';
-import { Card, Loading, Notice, Num, Row, SectionTitle, T } from '../../components/ui';
+import { Card, Grid, Loading, Notice, Num, Row, SectionTitle, T } from '../../components/ui';
 import { listAlbums, myPredictions, scoresFor, type AlbumWithResult } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
 import { fmtInt } from '../../lib/format';
@@ -51,19 +51,19 @@ export default function MesPronos() {
           {todo.length > 0 && (
             <>
               <SectionTitle>À faire avant jeudi 23:59</SectionTitle>
-              <View style={{ gap: 10 }}>{todo.map((a) => <AlbumRow key={a.id} album={a} />)}</View>
+              <Grid gap={10}>{todo.map((a) => <AlbumRow key={a.id} album={a} />)}</Grid>
             </>
           )}
           {pending.length > 0 && (
             <>
               <SectionTitle>En cours</SectionTitle>
-              <View style={{ gap: 10 }}>{pending.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}</View>
+              <Grid gap={10}>{pending.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}</Grid>
             </>
           )}
           {scored.length > 0 && (
             <>
               <SectionTitle>Historique</SectionTitle>
-              <View style={{ gap: 10 }}>{scored.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />)}</View>
+              <Grid gap={10}>{scored.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />)}</Grid>
             </>
           )}
           {!todo.length && !pending.length && !scored.length && (

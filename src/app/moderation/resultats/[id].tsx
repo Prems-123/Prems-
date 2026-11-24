@@ -1,10 +1,11 @@
 // Saisie manuelle des chiffres SNEP et calcul des points (modérateur).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Screen, useToast } from '../../../components/Screen';
 import { Button, Card, Field, Loading, Notice, Num, Row, T } from '../../../components/ui';
 import { clearResult, friendlyError, getAlbum, publishResult, type AlbumWithResult, type ResultInput } from '../../../lib/api';
+import { confirm } from '../../../lib/dialogs';
 import { useAuth } from '../../../lib/auth';
 import { fmtInt, isoWeek, parseCount } from '../../../lib/format';
 import { useTheme } from '../../../theme/tokens';
@@ -49,8 +50,8 @@ export default function Resultats() {
     }).catch((e) => setErr(friendlyError(e)));
   }, [id]);
 
-  if (!profile?.is_moderator) return <Screen back title="Chiffres"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
-  if (!album) return <Screen back title="Chiffres">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
+  if (!profile?.is_moderator) return <Screen narrow back title="Chiffres"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
+  if (!album) return <Screen narrow back title="Chiffres">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
 
   const p = parseCount(physical), d = parseCount(download), s = parseCount(streaming), t = parseCount(total);
   const input: ResultInput | null =
@@ -62,10 +63,7 @@ export default function Resultats() {
   const publish = () => {
     if (!input) return;
     const summary = input.mode === 'unpublished' ? 'Album marqué « non publié », aucun point.' : `Total ${fmtInt(computedTotal ?? 0)}. Les points de tous les pronos seront (re)calculés.`;
-    Alert.alert('Publier ces chiffres ?', summary, [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Publier', onPress: async () => {
+    confirm('Publier ces chiffres ?', summary, 'Publier', async () => {
           setBusy(true);
           setErr(null);
           try {
@@ -77,18 +75,13 @@ export default function Resultats() {
           } finally {
             setBusy(false);
           }
-        },
-      },
-    ]);
+        });
   };
 
-  const clear = () => Alert.alert('Retirer les chiffres ?', 'Les points de cet album seront supprimés et l\'album repassera « en attente ».', [
-    { text: 'Annuler', style: 'cancel' },
-    { text: 'Retirer', style: 'destructive', onPress: async () => { try { await clearResult(album.id); router.back(); } catch (e) { toast(friendlyError(e), 'err'); } } },
-  ]);
+  const clear = () => confirm('Retirer les chiffres ?', 'Les points de cet album seront supprimés et l\'album repassera « en attente ».', 'Retirer', async () => { try { await clearResult(album.id); router.back(); } catch (e) { toast(friendlyError(e), 'err'); } }, true);
 
   return (
-    <Screen back kicker={`${album.artist} · ${album.title}`} title="Chiffres SNEP">
+    <Screen narrow back kicker={`${album.artist} · ${album.title}`} title="Chiffres SNEP">
       <Notice>Saisis les chiffres de la 1re semaine, à l'unité. Le streaming est en équivalents ventes (pas en nombre de streams).</Notice>
       <Card shadow={4} padding={16}>
         <View style={{ gap: 14 }}>

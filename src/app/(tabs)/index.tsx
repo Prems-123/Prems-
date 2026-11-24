@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { AlbumOpenCard, AlbumRow } from '../../components/album';
 import { Icon } from '../../components/icons';
 import { Screen } from '../../components/Screen';
-import { Card, Loading, Notice, SectionTitle, T } from '../../components/ui';
+import { Card, Grid, Loading, Notice, SectionTitle, T } from '../../components/ui';
 import { listAlbums, myPredictions, scoresFor } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
 import { isoWeek } from '../../lib/format';
@@ -38,9 +38,9 @@ export default function Sorties() {
         <>
           <SectionTitle>À pronostiquer · ferme jeudi 23:59</SectionTitle>
           {groups.open.length ? (
-            <View style={{ gap: 14 }}>
+            <Grid gap={14}>
               {groups.open.map((a) => <AlbumOpenCard key={a.id} album={a} pred={data.preds.get(a.id)} />)}
-            </View>
+            </Grid>
           ) : (
             <Card padding={24}>
               <View style={{ alignItems: 'center', gap: 12 }}>
@@ -56,27 +56,27 @@ export default function Sorties() {
           {groups.locked.length > 0 && (
             <>
               <SectionTitle>Verrouillés · chiffres à venir</SectionTitle>
-              <View style={{ gap: 10 }}>
+              <Grid gap={10}>
                 {groups.locked.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}
-              </View>
+              </Grid>
             </>
           )}
 
           {groups.done.length > 0 && (
             <>
               <SectionTitle>Résultats · source SNEP</SectionTitle>
-              <View style={{ gap: 10 }}>
+              <Grid gap={10}>
                 {groups.done.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />)}
-              </View>
+              </Grid>
             </>
           )}
 
           {groups.later.length > 0 && (
             <>
               <SectionTitle>Annoncés sans date · annulés</SectionTitle>
-              <View style={{ gap: 10 }}>
+              <Grid gap={10}>
                 {groups.later.map((a) => <AlbumRow key={a.id} album={a} />)}
-              </View>
+              </Grid>
             </>
           )}
         </>

@@ -1,5 +1,6 @@
 // Pochette provisoire, sticker d'état, compte à rebours, cartes album.
 import { router } from 'expo-router';
+import { useId } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import type { AlbumWithResult, Prediction, Score } from '../lib/api';
@@ -22,7 +23,8 @@ function shade(hex: string, amt: number) {
 export function Cover({ color, size, label }: { color: string; size: number | '100%'; label?: string }) {
   const { isDark } = useTheme();
   const stripe = Math.max(6, (typeof size === 'number' ? size : 300) / 10);
-  const id = `p${color.slice(1)}${Math.round(stripe)}`;
+  // Identifiant unique : sur le web, les motifs SVG partagent le même document.
+  const id = `p${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <View style={{ width: size, aspectRatio: 1, borderRadius: radius.cover, borderWidth: 2, borderColor: isDark ? '#4A4878' : '#1B1A2E', overflow: 'hidden' }}>
       <Svg width="100%" height="100%">
@@ -93,7 +95,7 @@ export function AlbumRow({ album, pred, score }: { album: AlbumWithResult; pred?
             <Cover color={album.cover_color} size={56} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <T v="h3" numberOfLines={1}>{album.title}</T>
-              <T v="small" color={c.text2} numberOfLines={1}>{subtitle(album, status, pred, score)}</T>
+              <T v="small" color={c.text2} numberOfLines={2}>{subtitle(album, status, pred, score)}</T>
               {album.release_date ? <T v="small" style={{ fontSize: 11 }}>{fmtDay(fromSqlDate(album.release_date))}{album.genre ? ` · ${album.genre}` : ''}</T> : null}
             </View>
             <StatusSticker status={status} />

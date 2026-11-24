@@ -2,20 +2,22 @@ import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MAX_CONTENT, useLayout } from '../lib/layout';
 import { useTheme } from '../theme/tokens';
 import { Icon } from './icons';
 import { Row, T } from './ui';
 
 /** Écran standard : fond crème, marges 20, défilement, tirer pour rafraîchir. */
-export function Screen({ children, title, kicker, back, right, onRefresh, refreshing = false }: {
+export function Screen({ children, title, kicker, back, right, onRefresh, refreshing = false, narrow }: {
   children: ReactNode; title?: string; kicker?: string; back?: boolean; right?: ReactNode;
-  onRefresh?: () => void; refreshing?: boolean;
+  onRefresh?: () => void; refreshing?: boolean; narrow?: boolean;
 }) {
   const { c } = useTheme();
+  const { wide } = useLayout();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: 48, gap: 16 }}
+        contentContainerStyle={{ padding: wide ? 32 : 20, paddingBottom: 48, gap: 16, width: '100%', maxWidth: narrow ? 560 : MAX_CONTENT, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}
       >

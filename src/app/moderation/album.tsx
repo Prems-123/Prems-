@@ -1,11 +1,12 @@
 // Ajout / modification d'un album (modérateur).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import { Cover } from '../../components/album';
 import { Screen, useToast } from '../../components/Screen';
 import { Button, Card, Field, Loading, Notice, Row, T } from '../../components/ui';
 import { deleteAlbum, friendlyError, getAlbum, upsertAlbum } from '../../lib/api';
+import { confirm } from '../../lib/dialogs';
 import { useAuth } from '../../lib/auth';
 import { fmtDay, fromSqlDate, parseCount } from '../../lib/format';
 import { useTheme } from '../../theme/tokens';
@@ -63,8 +64,8 @@ export default function AlbumForm() {
     }).catch((e) => setErr(friendlyError(e)));
   }, [id]);
 
-  if (!profile?.is_moderator) return <Screen back title="Album"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
-  if (!loaded) return <Screen back title="Album">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
+  if (!profile?.is_moderator) return <Screen narrow back title="Album"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
+  if (!loaded) return <Screen narrow back title="Album">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
 
   const iso = noDate ? null : parseFrDate(dateText);
   const dateInvalid = !noDate && dateText.length > 0 && !iso;
@@ -91,13 +92,10 @@ export default function AlbumForm() {
     }
   };
 
-  const remove = () => Alert.alert('Supprimer cet album ?', 'Les pronos, résultats et points liés seront effacés définitivement. Préfère « Sortie annulée » si l\'album a été annoncé.', [
-    { text: 'Annuler', style: 'cancel' },
-    { text: 'Supprimer', style: 'destructive', onPress: async () => { try { await deleteAlbum(id!); router.back(); } catch (e) { toast(friendlyError(e), 'err'); } } },
-  ]);
+  const remove = () => confirm('Supprimer cet album ?', 'Les pronos, résultats et points liés seront effacés définitivement. Préfère « Sortie annulée » si l\'album a été annoncé.', 'Supprimer', async () => { try { await deleteAlbum(id!); router.back(); } catch (e) { toast(friendlyError(e), 'err'); } }, true);
 
   return (
-    <Screen back kicker="Modération" title={id ? 'Modifier l\'album' : 'Nouvel album'}>
+    <Screen narrow back kicker="Modération" title={id ? 'Modifier l\'album' : 'Nouvel album'}>
       <Card shadow={4} padding={16}>
         <View style={{ gap: 14 }}>
           <Field label="Artiste" value={artist} onChangeText={setArtist} placeholder="Nora Kessi" />

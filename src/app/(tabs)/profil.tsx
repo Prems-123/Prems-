@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { AlbumRow } from '../../components/album';
 import { Screen, useToast } from '../../components/Screen';
-import { Avatar, Button, Card, Loading, Notice, Num, Row, SectionTitle, T } from '../../components/ui';
+import { Avatar, Button, Card, Grid, Loading, Notice, Num, Row, SectionTitle, T } from '../../components/ui';
 import { deleteMyAccount, friendlyError, listAlbums, myPredictions, resultToScoring, scoresFor } from '../../lib/api';
 import { useAuth, useUserId } from '../../lib/auth';
 import { fmtInt, fmtPct } from '../../lib/format';
+import { confirm } from '../../lib/dialogs';
 import { useLoad } from '../../lib/hooks';
 import { accuracyPct, sumSplit } from '../../lib/scoring';
 import { supabase } from '../../lib/supabase';
@@ -46,13 +47,12 @@ export default function Profil() {
     };
   })();
 
-  const confirmDelete = () => Alert.alert(
+  const confirmDelete = () => confirm(
     'Supprimer ton compte ?',
     'Ton profil, tes pronos, tes points et tes ligues seront effacés définitivement. Impossible de revenir en arrière.',
-    [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: async () => { try { await deleteMyAccount(); } catch (e) { toast(friendlyError(e), 'err'); } } },
-    ],
+    'Supprimer',
+    async () => { try { await deleteMyAccount(); } catch (e) { toast(friendlyError(e), 'err'); } },
+    true,
   );
 
   const since = profile ? new Date(profile.created_at) : null;
@@ -97,11 +97,11 @@ export default function Profil() {
       {scoredAlbums.length > 0 && data && (
         <>
           <SectionTitle>Historique des points</SectionTitle>
-          <View style={{ gap: 10 }}>
+          <Grid gap={10}>
             {scoredAlbums.map((a) => (
               <AlbumRow key={a.id} album={a} pred={data.preds.find((p) => p.album_id === a.id)} score={data.scores.find((s) => s.album_id === a.id)} />
             ))}
-          </View>
+          </Grid>
         </>
       )}
 

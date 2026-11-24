@@ -52,10 +52,10 @@ export default function Comparer() {
         <Notice>Aucun album noté pour l'instant.</Notice>
       ) : (
         <Card padding={0}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View>
+          <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+            <View style={{ flexGrow: 1 }}>
               <Row gap={0} style={{ borderBottomWidth: 2, borderColor: c.stroke, backgroundColor: c.sand }}>
-                <View style={{ width: 150, padding: 10 }}><T v="caption">Album</T></View>
+                <View style={{ minWidth: 150, flexGrow: 1, padding: 10 }}><T v="caption">Album</T></View>
                 {people.map((p) => (
                   <View key={p.id} style={{ width: COL, padding: 10, alignItems: 'flex-end' }}>
                     <T v="caption" numberOfLines={1} color={p.id === uid ? c.primary : undefined}>{p.id === uid ? 'Toi' : p.pseudo}</T>
@@ -71,7 +71,7 @@ export default function Comparer() {
                 return (
                   <Pressable key={a.id} onPress={() => router.push(`/album/${a.id}`)}>
                     <Row gap={0} style={{ borderTopWidth: i ? 1 : 0, borderColor: c.line }}>
-                      <View style={{ width: 150, padding: 10 }}>
+                      <View style={{ minWidth: 150, flexGrow: 1, padding: 10 }}>
                         <T v="label" numberOfLines={1} style={{ fontSize: 13 }}>{a.title}</T>
                         <T v="small" numberOfLines={1} style={{ fontSize: 11 }}>{a.artist}</T>
                       </View>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon } from '../../components/icons';
 import { Screen, useToast } from '../../components/Screen';
-import { Button, Card, Field, Loading, Notice, Row, SectionTitle, T } from '../../components/ui';
+import { Button, Card, Field, Grid, Loading, Notice, Row, SectionTitle, T } from '../../components/ui';
 import { createLeague, friendlyError, joinLeague, myLeagues } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
 import { useLoad } from '../../lib/hooks';
@@ -101,7 +101,7 @@ export default function Ligues() {
 
       {data && data.length > 0 && (
         <>
-          <View style={{ gap: 14 }}>
+          <Grid gap={14}>
             {data.map((l, i) => (
               <Pressable key={l.id} onPress={() => router.push(`/ligue/${l.id}`)} accessibilityRole="button">
                 <Card shadow={4} padding={16}>
@@ -119,7 +119,7 @@ export default function Ligues() {
                 </Card>
               </Pressable>
             ))}
-          </View>
+          </Grid>
           {mode === 'none' && (
             <>
               <SectionTitle>Plus de ligues</SectionTitle>

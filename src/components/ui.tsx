@@ -1,12 +1,13 @@
 // Primitives du design system Face B : texte, carte à ombre franche, boutons,
 // stickers, champs, avatars.
-import { useState, type ReactNode } from 'react';
+import { Children, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Pressable, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { font, radius, useTheme, type Palette } from '../theme/tokens';
 import { initials } from '../lib/format';
+import { useLayout } from '../lib/layout';
 
 // ─── Texte ────────────────────────────────────────────────────────────────
 type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'body' | 'label' | 'caption' | 'small' | 'num';
@@ -57,6 +58,7 @@ export function Card({
         style={{
           backgroundColor: bg ?? c.surface, borderRadius: r, borderWidth: 2,
           borderColor: dashed ? c.text3 : c.stroke, borderStyle: dashed ? 'dashed' : 'solid', padding,
+          overflow: padding === 0 ? 'hidden' : 'visible',
         }}
       >
         {children}
@@ -171,7 +173,8 @@ export function Field({ label, error, hint, style, ...rest }: TextInputProps & {
           fontFamily: font.bodySemi, fontSize: 16, color: c.text,
           borderColor: error ? c.error : focus ? c.primary : c.stroke,
           backgroundColor: error ? c.errorBg : c.surface,
-          ...(focus && !error ? { shadowColor: c.lavender, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } } : null),
+          outlineWidth: 0,
+          boxShadow: focus && !error ? `0px 0px 0px 4px ${c.lavender}` : undefined,
         }}
       />
       {error ? <T v="small" color={c.error} style={{ fontFamily: font.bodyBold }}>{error}</T> : hint ? <T v="small">{hint}</T> : null}
@@ -195,6 +198,16 @@ export function Avatar({ pseudo, me, size = 36 }: { pseudo: string; me?: boolean
 // ─── Divers ───────────────────────────────────────────────────────────────
 export function Row({ children, gap = 8, style }: { children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, style]}>{children}</View>;
+}
+
+/** Grille responsive : une colonne sur mobile, deux sur écran large. */
+export function Grid({ children, gap = 12 }: { children: ReactNode; gap?: number }) {
+  const { columns } = useLayout();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: gap }}>
+      {Children.map(children, (child) => <View style={{ width: columns === 2 ? '49%' : '100%', minWidth: 0 }}>{child}</View>)}
+    </View>
+  );
 }
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {

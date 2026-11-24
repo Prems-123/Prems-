@@ -2,7 +2,7 @@
 // = accélération) et curseur pour viser vite. Le composant ne connaît pas les
 // règles de points : il renvoie un entier.
 import { useEffect, useRef, useState } from 'react';
-import { TextInput, View, type GestureResponderEvent } from 'react-native';
+import { Platform, TextInput, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 import { fmtInt, parseCount } from '../lib/format';
 import type { Channel } from '../lib/scoring';
 import { font, radius, useTheme } from '../theme/tokens';
@@ -50,6 +50,9 @@ function fromPos(p: number, s: ChannelSpec): number {
   return Math.round(raw / s.snap) * s.snap;
 }
 
+// Web : pas de sélection de texte pendant le glissement, défilement vertical conservé au doigt.
+const WEB_SLIDER = { cursor: 'pointer', userSelect: 'none', touchAction: 'pan-y' } as unknown as ViewStyle;
+
 /** Pas des boutons −/+ : à l'unité, puis plus gros quand on reste appuyé. */
 const BURST = [1, 1, 1, 5, 10, 10, 50, 100];
 
@@ -76,9 +79,13 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
   };
   const stopBurst = () => { if (timer.current) clearInterval(timer.current); timer.current = null; };
 
-  const onTouch = (e: GestureResponderEvent) => {
+  // Bord gauche du curseur, mémorisé au début du geste : reste juste si le pointeur sort de la piste.
+  const left = useRef(0);
+  const onTouch = (e: GestureResponderEvent, start = false) => {
     if (!width || disabled) return;
-    set(fromPos(e.nativeEvent.locationX / width, spec));
+    const { pageX, locationX } = e.nativeEvent;
+    if (start) left.current = pageX - locationX;
+    set(fromPos(Math.min(1, Math.max(0, (pageX - left.current) / width)), spec));
   };
 
   const pos = toPos(value ?? 0, spec);
@@ -89,7 +96,7 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
         <T v="small">{spec.hint}</T>
       </View>
       <Row gap={4} style={{ borderWidth: 2, borderColor: c.stroke, borderRadius: radius.field, backgroundColor: c.lavender, padding: 4 }}>
-        <IconButton label={`Retirer 1 en ${spec.label}`} onPress={() => bump(-1)} onLongPress={() => startBurst(-1)} onPressOut={stopBurst} size={44}>
+        <IconButton label={`Retirer 1 en ${spec.label}`} onPress={() => bump(-1)} onLongPress={() => startBurst(-1)} onPressOut={stopBurst} size={44} bg="#FFFFFF">
           <T v="label" color="#1B1A2E" style={{ fontSize: 22 }}>−</T>
         </IconButton>
         <TextInput
@@ -103,18 +110,18 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
           accessibilityLabel={spec.label}
           style={{ flex: 1, minWidth: 0, textAlign: 'center', fontFamily: font.bodyHeavy, fontSize: 30, color: '#1B1A2E', fontVariant: ['tabular-nums'], paddingVertical: 4 }}
         />
-        <IconButton label={`Ajouter 1 en ${spec.label}`} onPress={() => bump(1)} onLongPress={() => startBurst(1)} onPressOut={stopBurst} size={44}>
+        <IconButton label={`Ajouter 1 en ${spec.label}`} onPress={() => bump(1)} onLongPress={() => startBurst(1)} onPressOut={stopBurst} size={44} bg="#FFFFFF">
           <T v="label" color="#1B1A2E" style={{ fontSize: 22 }}>+</T>
         </IconButton>
       </Row>
       {/* Curseur */}
       <View
-        style={{ height: 56, justifyContent: 'flex-start' }}
+        style={[{ height: 56, justifyContent: 'flex-start' }, Platform.OS === 'web' ? WEB_SLIDER : null]}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onStartShouldSetResponder={() => !disabled}
         onMoveShouldSetResponder={() => !disabled}
-        onResponderGrant={onTouch}
-        onResponderMove={onTouch}
+        onResponderGrant={(e) => onTouch(e, true)}
+        onResponderMove={(e) => onTouch(e)}
         onResponderTerminationRequest={() => false}
         accessible
         accessibilityRole="adjustable"

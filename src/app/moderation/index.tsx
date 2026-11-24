@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Cover, StatusSticker } from '../../components/album';
 import { Screen } from '../../components/Screen';
-import { Button, Card, Loading, Notice, Row, T } from '../../components/ui';
+import { Button, Card, Grid, Loading, Notice, Row, T } from '../../components/ui';
 import { listAlbums } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { fmtDay, fromSqlDate } from '../../lib/format';
@@ -28,7 +28,7 @@ export default function Moderation() {
       <Button label="Ajouter un album" onPress={() => router.push('/moderation/album')} />
       {error ? <Notice kind="error">{error}</Notice> : null}
       {!data && loading ? <Loading /> : null}
-      <View style={{ gap: 10 }}>
+      <Grid gap={10}>
         {albums.map((a) => {
           const s = albumStatus(a, a.result, now);
           const canPublish = a.locks_at && new Date(a.locks_at).getTime() <= now && !a.cancelled;
@@ -52,7 +52,7 @@ export default function Moderation() {
             </Card>
           );
         })}
-      </View>
+      </Grid>
     </Screen>
   );
 }

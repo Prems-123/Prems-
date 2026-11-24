@@ -5,22 +5,40 @@ Chaque joueur pronostique 3 chiffres (physique, téléchargement, streaming en
 **équivalents ventes**). Le total est leur somme. Les chiffres officiels du SNEP
 sont saisis par un modérateur, puis les points sont calculés.
 
-Stack : Expo SDK 58 (React Native, Expo Router) + Supabase (Postgres, Auth, RLS).
+Site web responsive (téléphone, tablette, ordinateur).
+Stack : Expo SDK 58 en cible web (react-native-web, Expo Router, site statique) + Supabase.
+Le même code pourra redonner des apps iOS et Android.
 
 ## Démarrer
 
-1. **Créer un projet Supabase** (gratuit, région Europe) sur supabase.com.
-2. **Créer la base** : Supabase → SQL Editor → coller `supabase/migrations/0001_schema.sql` → Run.
-3. **Auth** : Authentication → Sign In / Providers → Email. Pour tester vite, désactive
-   « Confirm email » (à réactiver avant la mise en ligne).
-4. **Variables** : `cp .env.example .env.local` puis remplir l'URL et les clés
-   (Project Settings → API Keys).
-5. **Lancer l'app** : `npm install --legacy-peer-deps` puis `npx expo start`, et scanner le QR code avec
-   l'app **Expo Go** (iOS / Android).
-6. **Créer ton compte** dans l'app.
-7. **Données de démo** : `npm run seed`. Crée 6 joueurs fictifs, la ligue
-   « Les Daronnes du Rap » (code `FACEB-DEMO`), des albums à chaque étape.
-   `npm run moderators` donne ensuite le rôle modérateur aux comptes de `MODERATOR_EMAIL` (séparés par des virgules) et les ajoute à la ligue de démo.
+1. **Supabase** : SQL Editor → exécuter dans l'ordre `0001_schema.sql` puis
+   `0002_google_pseudo.sql` (dossier `supabase/migrations`).
+2. **Variables** : `cp .env.example .env.local` puis remplir.
+3. `npm ci --legacy-peer-deps` puis `npm start` → http://localhost:8081
+4. **Démo** (option) : `npm run seed`, puis `npm run moderators`.
+   Attention : `seed` efface les pronos faits sur les albums de démo.
+
+## Connexion Google
+
+1. **Google Cloud Console** → Google Auth Platform : remplir Branding et Audience
+   (publier l'app, sinon seuls les utilisateurs de test peuvent se connecter).
+2. Clients → OAuth client ID → **Web application**. *Authorized redirect URIs* :
+   l'URL de rappel affichée par Supabase (étape 3).
+3. **Supabase** → Authentication → Sign In / Providers → Google : activer, coller
+   Client ID et Client Secret. Le secret ne va ni dans le code ni dans `.env.local`.
+4. Authentication → **URL Configuration** : *Site URL* = adresse du site ;
+   *Redirect URLs* = `http://localhost:8081` et `https://adresse-du-site`.
+
+Le bouton n'apparaît que si Google est activé dans Supabase. À la première connexion
+Google, le joueur choisit son pseudo.
+
+**Avant toute ouverture au public : réactiver « Confirm email ».** Sinon quelqu'un peut
+créer un compte avec l'e-mail d'un autre, y compris celui d'un futur modérateur.
+
+## Mettre en ligne
+
+`npm run build` produit le site dans `dist/`. `vercel.json` est prêt : importer le dépôt
+dans Vercel et y mettre **uniquement** les deux variables `EXPO_PUBLIC_…`.
 
 ## Règles du jeu (dans le code)
 
@@ -51,7 +69,8 @@ npm run score:table  # tableau des points selon l'écart
 ## Commandes
 
 ```bash
-npx expo start       # serveur de dev
+npm start            # site en local
+npm run build        # site de production dans dist/
 npm run typecheck    # TypeScript
 npm test             # tests du score
 npm run seed         # données de démo (relançable)
@@ -59,10 +78,11 @@ npm run seed         # données de démo (relançable)
 
 ## Repoussé après la V1
 
-- Notifications push (rappel jeudi soir, « les chiffres sont tombés », « untel t'a doublé »).
+- Notifications, par e-mail ou push (rappel jeudi soir, « les chiffres sont tombés », « untel t'a doublé »).
 - Semaines suivantes (S2, cumul 4 semaines).
 - Flèches d'évolution au classement (↑2 / ↓1), podium de la semaine, révélation animée du vendredi.
 - Badges, séries, bonus « seul contre tous ».
 - Calcul des points côté serveur (Edge Function) au lieu de l'app du modérateur.
-- Vraies pochettes (API Deezer/Spotify), connexion Apple / Google.
+- Vraies pochettes (API Deezer/Spotify), mot de passe oublié, connexion Apple.
+- Apps iOS et Android.
 - Saisons, chat de ligue, collecte automatique des chiffres.

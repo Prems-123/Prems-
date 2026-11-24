@@ -38,7 +38,7 @@ export type Score = {
   breakdown: LineScore[];
 };
 
-export type Profile = { id: string; pseudo: string; is_moderator: boolean; created_at: string };
+export type Profile = { id: string; pseudo: string; is_moderator: boolean; created_at: string; pseudo_set?: boolean };
 export type League = { id: string; name: string; code: string; owner_id: string | null; created_at: string };
 export type LeaderRow = { user_id: string; pseudo: string; points: number; albums_scored: number; rank: number };
 
@@ -144,6 +144,10 @@ export async function profiles(ids: string[]): Promise<Profile[]> {
 // ─── Compte ───────────────────────────────────────────────────────────────
 export async function getProfile(id: string): Promise<Profile | null> {
   return check(await supabase.from('profiles').select('*').eq('id', id).maybeSingle()) as Profile | null;
+}
+
+export async function choosePseudo(id: string, pseudo: string): Promise<void> {
+  check(await supabase.from('profiles').update({ pseudo, pseudo_set: true }).eq('id', id));
 }
 
 export async function deleteMyAccount(): Promise<void> {

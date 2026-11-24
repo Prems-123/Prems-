@@ -9,6 +9,7 @@ import { Avatar, Button, Card, Loading, Notice, Num, Row, SectionTitle, T } from
 import { albumPredictions, albumScores, friendlyError, getAlbum, savePrediction } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
 import { fmtDay, fmtDayTime, fmtInt, fromSqlDate } from '../../lib/format';
+import { useLayout } from '../../lib/layout';
 import { useLoad, useNow } from '../../lib/hooks';
 import { sumSplit, type ChannelSplit } from '../../lib/scoring';
 import { albumStatus, isOpen, lastMinute } from '../../lib/status';
@@ -23,6 +24,7 @@ export default function AlbumScreen() {
   const { c } = useTheme();
   const toast = useToast();
   const now = useNow(1000);
+  const { columns } = useLayout();
 
   const { data, error, loading, reload } = useLoad(async () => {
     const [album, preds, scores] = await Promise.all([getAlbum(id), albumPredictions(id), albumScores(id)]);
@@ -76,6 +78,8 @@ export default function AlbumScreen() {
 
   return (
     <Screen back onRefresh={reload} refreshing={loading}>
+      <View style={{ flexDirection: columns === 2 ? 'row' : 'column', gap: columns === 2 ? 24 : 16, alignItems: columns === 2 ? 'flex-start' : 'stretch' }}>
+      <View style={columns === 2 ? { width: 340 } : null}>
       {/* En-tête : la pochette d'abord */}
       <Card shadow={6} padding={0}>
         <View style={{ padding: 14, paddingBottom: 0 }}>
@@ -98,6 +102,8 @@ export default function AlbumScreen() {
         </View>
       </Card>
 
+      </View>
+      <View style={[{ gap: 16, minWidth: 0 }, columns === 2 ? { flex: 1 } : null]}>
       {status === 'announced' && <Notice kind="info">Date de sortie pas encore confirmée. Les pronos ouvriront dès qu'elle sera fixée.</Notice>}
       {status === 'cancelled' && <Notice kind="warning">Sortie annulée : cet album ne rapporte pas de points.</Notice>}
       {status === 'unpublished' && <Notice kind="warning">Aucun chiffre public pour cet album : pas de points cette fois.</Notice>}
@@ -186,6 +192,8 @@ export default function AlbumScreen() {
           ))}
         </View>
       )}
+      </View>
+      </View>
     </Screen>
   );
 }

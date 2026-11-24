@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { friendlyError } from './api';
 
 /** Charge des données à chaque fois que l'écran reprend le focus. */
@@ -26,6 +27,11 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   useFocusEffect(
     useCallback(() => {
       reload();
+      if (Platform.OS !== 'web') return;
+      // Pas de « tirer pour rafraîchir » dans un navigateur : on recharge au retour sur l'onglet.
+      const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
+      document.addEventListener('visibilitychange', onVisible);
+      return () => document.removeEventListener('visibilitychange', onVisible);
     }, [reload]),
   );
 
