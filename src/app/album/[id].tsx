@@ -81,7 +81,7 @@ export default function AlbumScreen() {
       <View style={{ flexDirection: columns === 2 ? 'row' : 'column', gap: columns === 2 ? 24 : 16, alignItems: columns === 2 ? 'flex-start' : 'stretch' }}>
       <View style={[{ alignItems: 'center', gap: 16 }, columns === 2 ? { width: 340 } : null]}>
         <View style={{ width: '100%', maxWidth: columns === 2 ? 340 : 280 }}>
-          <Cover color={album.cover_color} url={album.cover_url} size="100%" shadow />
+          <Cover color={album.cover_color} size="100%" shadow />
         </View>
         <View style={{ alignItems: 'center', gap: 6 }}>
           <T v="caption" style={{ textAlign: 'center' }}>

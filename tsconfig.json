@@ -13,8 +13,5 @@
     "**/*.ts",
     "**/*.tsx",
     "**/*.mts"
-  ],
-  "exclude": [
-    "supabase/functions/**"
   ]
 }
