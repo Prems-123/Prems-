@@ -49,6 +49,7 @@ dans Vercel et y mettre **uniquement** les deux variables `EXPO_PUBLIC_…`.
 | Seul le modérateur ajoute des albums et saisit les chiffres | `is_moderator()` + RLS |
 | Calcul des points | `src/lib/scoring.ts` (fonction pure, testée) |
 | Statuts affichés | `src/lib/status.ts` |
+| Texte de la page « Règles » (comptage SNEP) | `src/content/regles.ts` |
 
 ### Points
 

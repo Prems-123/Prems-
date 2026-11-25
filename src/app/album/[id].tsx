@@ -1,11 +1,11 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { CountdownText, Cover, StatusSticker } from '../../components/album';
+import { CountdownText, Cover, StatusTag } from '../../components/album';
 import { CHANNEL_SPECS, ChannelInput } from '../../components/ChannelInput';
 import { ResultCard } from '../../components/ResultCard';
 import { Screen, useToast } from '../../components/Screen';
-import { Avatar, Button, Card, Loading, Notice, Num, Row, SectionTitle, T } from '../../components/ui';
+import { Avatar, Button, Card, Divider, Loading, Notice, Num, Row, SectionTitle, T, TextLink } from '../../components/ui';
 import { albumPredictions, albumScores, friendlyError, getAlbum, savePrediction } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
 import { fmtDay, fmtDayTime, fmtInt, fromSqlDate } from '../../lib/format';
@@ -13,7 +13,7 @@ import { useLayout } from '../../lib/layout';
 import { useLoad, useNow } from '../../lib/hooks';
 import { sumSplit, type ChannelSplit } from '../../lib/scoring';
 import { albumStatus, isOpen, lastMinute } from '../../lib/status';
-import { font, useTheme } from '../../theme/tokens';
+import { useTheme } from '../../theme/tokens';
 
 type Draft = Record<keyof ChannelSplit, number | null>;
 const EMPTY: Draft = { physical: null, download: null, streaming: null };
@@ -79,29 +79,26 @@ export default function AlbumScreen() {
   return (
     <Screen back onRefresh={reload} refreshing={loading}>
       <View style={{ flexDirection: columns === 2 ? 'row' : 'column', gap: columns === 2 ? 24 : 16, alignItems: columns === 2 ? 'flex-start' : 'stretch' }}>
-      <View style={columns === 2 ? { width: 340 } : null}>
-      {/* En-tête : la pochette d'abord */}
-      <Card shadow={6} padding={0}>
-        <View style={{ padding: 14, paddingBottom: 0 }}>
-          <Cover color={album.cover_color} size="100%" label="POCHETTE PROVISOIRE · 1:1" />
-          <View style={{ position: 'absolute', top: 4, left: 24 }}><StatusSticker status={status} /></View>
+      <View style={[{ alignItems: 'center', gap: 16 }, columns === 2 ? { width: 340 } : null]}>
+        <View style={{ width: '100%', maxWidth: columns === 2 ? 340 : 280 }}>
+          <Cover color={album.cover_color} size="100%" shadow />
         </View>
-        <View style={{ padding: 16, gap: 10 }}>
-          <View>
-            <T v="h1" style={{ fontSize: 22 }}>{album.title}</T>
-            <T v="label" color={c.text2} style={{ marginTop: 4 }}>
-              {album.artist}{album.genre ? ` · ${album.genre}` : ''}{album.release_date ? ` · ${fmtDay(fromSqlDate(album.release_date))}` : ''}
-            </T>
-          </View>
-          {open && album.locks_at ? (
-            <Row style={{ justifyContent: 'space-between', borderTopWidth: 2, borderColor: c.stroke, paddingTop: 10 }}>
-              <T v="small">Ferme {fmtDayTime(lastMinute(album.locks_at))}</T>
-              <CountdownText target={album.locks_at} />
-            </Row>
-          ) : null}
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <T v="h1" style={{ textAlign: 'center', fontSize: 24, lineHeight: 30, letterSpacing: -0.4 }}>{album.title}</T>
+          <T v="body" color={c.accent} style={{ fontSize: 18, lineHeight: 24, textAlign: 'center' }}>{album.artist}</T>
+          <T v="small" style={{ textAlign: 'center', marginTop: 2 }}>
+            {[album.genre, album.release_date ? fmtDay(fromSqlDate(album.release_date)) : null].filter(Boolean).join(' · ')}
+          </T>
         </View>
-      </Card>
-
+        {open && album.locks_at ? (
+          <Row gap={8} style={{ backgroundColor: c.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
+            <T v="small" color={c.text3}>Ferme dans</T>
+            <CountdownText target={album.locks_at} size={13} seconds={false} />
+          </Row>
+        ) : (
+          <StatusTag status={status} />
+        )}
       </View>
       <View style={[{ gap: 16, minWidth: 0 }, columns === 2 ? { flex: 1 } : null]}>
       {status === 'announced' && <Notice kind="info">Date de sortie pas encore confirmée. Les pronos ouvriront dès qu'elle sera fixée.</Notice>}
@@ -110,37 +107,38 @@ export default function AlbumScreen() {
 
       {/* Saisie du prono */}
       {open && (
-        <Card shadow={4} radius={28} padding={18}>
-          <View style={{ gap: 18 }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <T v="h2" style={{ fontSize: 15 }}>Ton prono</T>
-              <T v="small" style={{ fontFamily: font.bodyBold, fontSize: 11 }}>1re semaine · en unités</T>
-            </Row>
-            {CHANNEL_SPECS.map((spec) => (
-              <ChannelInput key={spec.key} spec={spec} value={draft[spec.key]} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
-            ))}
-            <View style={{ backgroundColor: c.sun, borderWidth: 2, borderColor: '#1B1A2E', borderRadius: 18, padding: 16, gap: 4 }}>
-              <T v="caption" color="#1B1A2E">Total · équivalents ventes</T>
-              <Num size={44} color="#1B1A2E">{fmtInt(draftTotal)}</Num>
-              <T v="small" color="#1B1A2E">physique + téléchargement + streaming (éq. ventes)</T>
+        <>
+          <SectionTitle right={<TextLink label="Comment le SNEP compte ?" onPress={() => router.push('/regles')} />}>Ton prono</SectionTitle>
+          <Card padding={16}>
+            <View style={{ gap: 16 }}>
+              {CHANNEL_SPECS.map((spec, i) => (
+                <View key={spec.key} style={{ gap: 16 }}>
+                  {i > 0 ? <Divider /> : null}
+                  <ChannelInput spec={spec} value={draft[spec.key]} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
+                </View>
+              ))}
             </View>
-            <View style={{ gap: 6 }}>
+          </Card>
+          <Card padding={16}>
+            <T v="small" color={c.text3}>Total · équivalents ventes</T>
+            <Num size={40}>{fmtInt(draftTotal)}</Num>
+            <View style={{ gap: 4, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
               {album.previous_week1 != null && (
                 <Row style={{ justifyContent: 'space-between' }}>
-                  <T v="small" color={c.text2}>Son album précédent, 1re sem.</T>
+                  <T v="small">Son album précédent, 1re semaine</T>
                   <Num size={13}>{fmtInt(album.previous_week1)}</Num>
                 </Row>
               )}
               <Row style={{ justifyContent: 'space-between' }}>
-                <T v="small" color={c.text2}>Pronos de ta ligue</T>
-                <T v="small" style={{ fontFamily: font.bodyBold }}>cachés jusqu'au verrou</T>
+                <T v="small">Pronos de ta ligue</T>
+                <T v="small" color={c.text}>cachés jusqu'au verrou</T>
               </Row>
             </View>
-            {!complete && <T v="small">Remplis les 3 canaux (0 est accepté) pour valider.</T>}
-            <Button label={mine ? (dirty ? 'Mettre à jour mon prono' : 'Prono enregistré') : 'Valider mon prono'} onPress={save} loading={saving} disabled={!complete || !dirty} />
-            {mine && <T v="small" style={{ textAlign: 'center' }}>Modifiable jusqu'à {fmtDayTime(lastMinute(album.locks_at!))}.</T>}
-          </View>
-        </Card>
+          </Card>
+          {!complete && <T v="small">Remplis les 3 canaux (0 est accepté) pour valider.</T>}
+          <Button label={mine ? (dirty ? 'Mettre à jour mon prono' : 'Prono enregistré') : 'Valider mon prono'} onPress={save} loading={saving} disabled={!complete || !dirty} />
+          <T v="small" style={{ textAlign: 'center' }}>Modifiable jusqu'à {fmtDayTime(lastMinute(album.locks_at!))}.</T>
+        </>
       )}
 
       {/* Après fermeture : mon prono figé + ceux de la ligue */}
@@ -174,19 +172,19 @@ export default function AlbumScreen() {
       {status === 'published' && others.length > 1 && <SectionTitle>Tes ligues sur cet album</SectionTitle>}
 
       {!open && others.length > 1 && (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: 6 }}>
           {others.map((o) => (
-            <Row key={o.user_id} gap={10} style={{ padding: 10, borderWidth: 2, borderColor: c.stroke, borderRadius: 14, backgroundColor: o.user_id === uid ? c.lavender : c.surface }}>
+            <Row key={o.user_id} gap={10} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: o.user_id === uid ? c.sand : c.surface }}>
               <Avatar pseudo={o.pseudo} me={o.user_id === uid} size={32} />
               <View style={{ flex: 1 }}>
-                <T v="label" color={o.user_id === uid ? '#1B1A2E' : c.text}>{o.pseudo}</T>
-                <T v="small" style={{ fontSize: 11, color: o.user_id === uid ? '#3B3A52' : c.text3 }}>
+                <T v="label">{o.pseudo}</T>
+                <T v="small" style={{ fontSize: 11 }}>
                   {fmtInt(o.physical)} · {fmtInt(o.download)} · {fmtInt(o.streaming)}
                 </T>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
-                <Num size={15} color={o.user_id === uid ? '#1B1A2E' : c.text}>{fmtInt(o.total)}</Num>
-                {o.score ? <T v="small" color={c.success} style={{ fontFamily: font.bodyHeavy }}>+{o.score.points} pts</T> : null}
+                <Num size={15}>{fmtInt(o.total)}</Num>
+                {o.score ? <T v="small" color={c.success}>+{o.score.points} pts</T> : null}
               </View>
             </Row>
           ))}

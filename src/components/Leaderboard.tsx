@@ -4,35 +4,27 @@ import { fmtInt } from '../lib/format';
 import { font, useTheme } from '../theme/tokens';
 import { Avatar, Num, Row, T } from './ui';
 
-const PODIUM = ['#F2C230', '#C9CCD6', '#D98E4F'];
-
-/** Ligne de classement : podium, standard, toi (ombre violette), égalité (« 5= »). */
+/** Ligne de classement : rang en sérif, toi sur fond sable, égalité (« 5= »), sélection pour comparer. */
 export function LeaderLine({ row, me, tied, selected, onPress }: {
   row: LeaderRow; me: boolean; tied: boolean; selected?: boolean; onPress?: () => void;
 }) {
-  const { c, isDark } = useTheme();
-  const podium = row.rank <= 3 && row.points > 0 ? PODIUM[row.rank - 1] : null;
-  const bg = podium ?? (selected ? c.lavender : c.surface);
-  const fg = podium || selected ? '#1B1A2E' : c.text;
+  const { c } = useTheme();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'checkbox' : undefined} accessibilityState={{ checked: selected }}>
-      <View style={{ paddingRight: me ? 3 : 0, paddingBottom: me ? 3 : 0 }}>
-        {me && <View style={{ position: 'absolute', left: 3, top: 3, right: 0, bottom: 0, borderRadius: 14, backgroundColor: c.primary }} />}
-        <Row gap={10} style={{
-          paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, borderWidth: 2,
-          borderColor: podium && isDark ? '#07061A' : c.stroke, backgroundColor: bg,
-        }}>
-          <T style={{ width: 30, textAlign: 'center', fontFamily: font.display, fontSize: tied ? 13 : 16, color: podium ? '#1B1A2E' : tied ? c.text3 : fg }}>
-            {row.rank}{tied ? '=' : ''}
-          </T>
-          <Avatar pseudo={row.pseudo} me={me} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <T v="label" color={fg} numberOfLines={1}>{row.pseudo}</T>
-            <T v="small" style={{ fontSize: 11, color: podium || selected ? '#3B3A52' : c.text3 }}>{row.albums_scored} album{row.albums_scored > 1 ? 's' : ''} noté{row.albums_scored > 1 ? 's' : ''}</T>
-          </View>
-          <Num size={15} color={fg}>{fmtInt(row.points)}</Num>
-        </Row>
-      </View>
+      <Row gap={12} style={{
+        paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12,
+        backgroundColor: me ? c.sand : c.surface, borderWidth: 1, borderColor: selected ? c.text : 'transparent',
+      }}>
+        <T style={{ width: 34, textAlign: 'center', fontFamily: font.bold, fontSize: tied ? 15 : 17, color: row.rank <= 3 && row.points > 0 ? c.text : c.text3 }}>
+          {row.rank}{tied ? '=' : ''}
+        </T>
+        <Avatar pseudo={row.pseudo} me={me} size={32} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T v="label" numberOfLines={1}>{row.pseudo}</T>
+          <T v="small" style={{ fontSize: 11 }}>{row.albums_scored} album{row.albums_scored > 1 ? 's' : ''} noté{row.albums_scored > 1 ? 's' : ''}</T>
+        </View>
+        <Num size={15}>{fmtInt(row.points)}</Num>
+      </Row>
     </Pressable>
   );
 }
@@ -43,7 +35,7 @@ export function Leaderboard({ rows, meId, selected, onToggle }: {
   const counts = new Map<number, number>();
   rows.forEach((r) => counts.set(r.rank, (counts.get(r.rank) ?? 0) + 1));
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 6 }}>
       {rows.map((r) => (
         <LeaderLine
           key={r.user_id}

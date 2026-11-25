@@ -1,85 +1,68 @@
-// Jetons du design system Face B v0.1 (clair / sombre).
+// Jetons du design system Face B v0.2 « Épure » (clair / sombre).
+// Fond gris très clair, cartes blanches sans contour, une seule couleur
+// d'accent (bleu) pour les actions, les liens et les curseurs.
 import { useColorScheme } from 'react-native';
 
-const brand = {
-  violet: '#5B3DF5',
-  navy: '#1B1A2E',
-  coral: '#FF6B4A',
-  sun: '#FFD84D',
-  mint: '#B8F2D0',
-  lavender: '#E6E0FF',
-  blush: '#FFE3DB',
-  gold: '#F2C230',
-  silver: '#C9CCD6',
-  bronze: '#D98E4F',
-};
-
 export const light = {
-  ...brand,
-  bg: '#FFFDF7',
+  bg: '#F5F5F7',
   surface: '#FFFFFF',
-  sand: '#F4F1E8',
-  line: '#E6E2D6',
-  text: '#1B1A2E',
-  text2: '#3B3A52',
-  text3: '#5E5C75',
-  stroke: '#1B1A2E',
-  shadow: '#1B1A2E',
-  primary: '#5B3DF5',
+  sand: '#F2F2F5', // aplat discret (champs, étiquettes, sélection)
+  line: '#E5E5EA', // séparateurs
+  text: '#1D1D1F',
+  text2: '#3A3A3C',
+  text3: '#6E6E73',
+  primary: '#0A66D6', // boutons, liens, curseurs
   onPrimary: '#FFFFFF',
-  disabledBg: '#F4F1E8',
-  disabledStroke: '#C9C5B8',
-  disabledText: '#8E8AA0',
-  success: '#127A43',
-  successBg: '#DDF5E7',
-  error: '#B83A1F',
-  errorBg: '#FDE3DC',
+  accent: '#0A66D6',
+  live: '#34A853', // point « ouvert »
+  disabledBg: '#E5E5EA',
+  disabledText: '#8E8E93',
+  success: '#1E7F4F',
+  successBg: '#E3F3EA',
+  error: '#C4321F',
+  errorBg: '#FCE7E3',
   warning: '#8A5A00',
-  warningBg: '#FFF1C9',
-  info: '#2457C5',
-  infoBg: '#E1EAFE',
+  warningBg: '#FFF4D6',
+  info: '#0A4FA6',
+  infoBg: '#E6F0FC',
+  overlay: 'rgba(0,0,0,0.16)',
 };
 
 export type Palette = typeof light;
 
 export const dark: Palette = {
-  ...light,
-  bg: '#14132A',
-  surface: '#201F3B',
-  sand: '#2A2948',
-  line: '#34335A',
-  text: '#FFF8EA',
-  text2: '#CFCBE0',
-  text3: '#9B98B5',
-  stroke: '#4A4878',
-  shadow: '#07061A',
-  primary: '#8A73FF',
-  onPrimary: '#14132A',
-  disabledBg: '#2A2948',
-  disabledStroke: '#4A4878',
-  disabledText: '#6F6C8F',
-  success: '#5FD39A',
-  successBg: '#1E3B30',
-  error: '#FF8F75',
-  errorBg: '#45242A',
-  warning: '#FFD27A',
-  warningBg: '#3D3420',
-  info: '#8FB0FF',
-  infoBg: '#232F55',
+  bg: '#000000',
+  surface: '#1C1C1E',
+  sand: '#2C2C2E',
+  line: '#38383A',
+  text: '#F5F5F7',
+  text2: '#D1D1D6',
+  text3: '#98989D',
+  primary: '#1F6FE0',
+  onPrimary: '#FFFFFF',
+  accent: '#4C95FF',
+  live: '#30D158',
+  disabledBg: '#2C2C2E',
+  disabledText: '#636366',
+  success: '#30D158',
+  successBg: '#16301F',
+  error: '#FF6B5A',
+  errorBg: '#3A1D19',
+  warning: '#FFD60A',
+  warningBg: '#332B0A',
+  info: '#64A8FF',
+  infoBg: '#14243A',
+  overlay: 'rgba(0,0,0,0.5)',
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, screen: 20, xl: 24, section: 32, xxl: 48 } as const;
-export const radius = { sticker: 8, field: 14, card: 18, sheet: 28, cover: 10, pill: 999 } as const;
-export const shadow = { s: 2, m: 4, l: 6 } as const;
+export const radius = { field: 10, card: 16, cover: 8, button: 14, pill: 999 } as const;
 
 export const font = {
-  display: 'Unbounded_900Black',
-  title: 'Unbounded_700Bold',
-  titleMedium: 'Unbounded_500Medium',
-  body: 'Manrope_500Medium',
-  bodySemi: 'Manrope_600SemiBold',
-  bodyBold: 'Manrope_700Bold',
-  bodyHeavy: 'Manrope_800ExtraBold',
+  body: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semi: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
 } as const;
 
 export function useTheme() {

@@ -96,7 +96,7 @@ export default function AlbumForm() {
 
   return (
     <Screen narrow back kicker="Modération" title={id ? 'Modifier l\'album' : 'Nouvel album'}>
-      <Card shadow={4} padding={16}>
+      <Card padding={16}>
         <View style={{ gap: 14 }}>
           <Field label="Artiste" value={artist} onChangeText={setArtist} placeholder="Nora Kessi" />
           <Field label="Titre de l'album" value={title} onChangeText={setTitle} placeholder="Béton doux" />
@@ -104,7 +104,7 @@ export default function AlbumForm() {
 
           <Row style={{ justifyContent: 'space-between' }}>
             <T v="label">Date de sortie inconnue</T>
-            <Switch value={noDate} onValueChange={setNoDate} trackColor={{ true: c.primary }} />
+            <Switch value={noDate} onValueChange={setNoDate} trackColor={{ true: c.text }} />
           </Row>
           {!noDate && (
             <>
@@ -133,7 +133,7 @@ export default function AlbumForm() {
             <Row gap={8} style={{ flexWrap: 'wrap' }}>
               {COLORS.map((col) => (
                 <Pressable key={col} onPress={() => setColor(col)} accessibilityLabel={`Couleur ${col}`} accessibilityState={{ selected: col === color }}
-                  style={{ borderWidth: 3, borderColor: col === color ? c.primary : 'transparent', borderRadius: 14, padding: 2 }}>
+                  style={{ borderWidth: 1.5, borderColor: col === color ? c.text : 'transparent', borderRadius: 8, padding: 3 }}>
                   <Cover color={col} size={40} />
                 </Pressable>
               ))}
@@ -146,7 +146,7 @@ export default function AlbumForm() {
                 <T v="label">Sortie annulée</T>
                 <T v="small">Pronos fermés, aucun point.</T>
               </View>
-              <Switch value={cancelled} onValueChange={setCancelled} trackColor={{ true: c.coral }} />
+              <Switch value={cancelled} onValueChange={setCancelled} trackColor={{ true: c.error }} />
             </Row>
           )}
 

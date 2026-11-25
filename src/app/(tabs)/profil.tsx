@@ -61,29 +61,29 @@ export default function Profil() {
   return (
     <Screen title="Profil" onRefresh={reload} refreshing={loading && !!data}>
       {error ? <Notice kind="error">{error}</Notice> : null}
-      <Card shadow={4} padding={16}>
-        <View style={{ gap: 14 }}>
+      <Card padding={18}>
+        <View style={{ gap: 16 }}>
           <Row gap={12}>
-            <Avatar pseudo={profile?.pseudo ?? '?'} me size={60} />
+            <Avatar pseudo={profile?.pseudo ?? '?'} me size={56} />
             <View style={{ flex: 1 }}>
-              <T v="h2">{profile?.pseudo ?? '…'}</T>
+              <T v="h2" style={{ fontSize: 30, lineHeight: 34 }}>{profile?.pseudo ?? '…'}</T>
               <T v="small">{since ? `Joue depuis ${MONTHS[since.getMonth()]} ${since.getFullYear()}` : ''}{profile?.is_moderator ? ' · modérateur' : ''}</T>
             </View>
           </Row>
           {!stats ? <Loading /> : (
-            <Row gap={8}>
-              <Card shadow={0} bg={c.bg} padding={10} style={{ flex: 1 }}>
-                <Num size={22}>{fmtInt(stats.points)}</Num>
+            <Row gap={0} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 12, alignItems: 'flex-start' }}>
+              <View style={{ flex: 1 }}>
+                <Num size={30}>{fmtInt(stats.points)}</Num>
                 <T v="small" style={{ fontSize: 11 }}>points · {stats.scored} album{stats.scored > 1 ? 's' : ''}</T>
-              </Card>
-              <Card shadow={0} bg={c.bg} padding={10} style={{ flex: 1 }}>
-                <Num size={22}>{stats.accuracy == null ? '—' : fmtPct(stats.accuracy / 100, { digits: 0 })}</Num>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Num size={30}>{stats.accuracy == null ? '—' : fmtPct(stats.accuracy / 100, { digits: 0 })}</Num>
                 <T v="small" style={{ fontSize: 11 }}>précision moy.</T>
-              </Card>
-              <Card shadow={0} bg={c.bg} padding={10} style={{ flex: 1 }}>
-                <Num size={22}>{stats.bestGap == null ? '—' : fmtPct(stats.bestGap)}</Num>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Num size={30}>{stats.bestGap == null ? '—' : fmtPct(stats.bestGap)}</Num>
                 <T v="small" style={{ fontSize: 11 }}>meilleur écart</T>
-              </Card>
+              </View>
             </Row>
           )}
           <T v="small">Précision = 100 % moins l'écart entre ton total et le total réel.</T>
@@ -91,7 +91,7 @@ export default function Profil() {
       </Card>
 
       {profile?.is_moderator && (
-        <Button kind="sun" label="Espace modérateur" onPress={() => router.push('/moderation')} />
+        <Button kind="secondary" label="Espace modérateur" onPress={() => router.push('/moderation')} />
       )}
 
       {scoredAlbums.length > 0 && data && (
@@ -106,6 +106,7 @@ export default function Profil() {
       )}
 
       <SectionTitle>Compte</SectionTitle>
+      <Button kind="secondary" label="Règles du jeu et du SNEP" onPress={() => router.push('/regles')} />
       <Button kind="secondary" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />
       <Button kind="tertiary" label="Supprimer mon compte" onPress={confirmDelete} />
       <T v="small" style={{ textAlign: 'center' }}>

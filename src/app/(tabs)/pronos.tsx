@@ -38,19 +38,19 @@ export default function MesPronos() {
       {data && (
         <>
           <Row gap={10}>
-            <Card style={{ flex: 1 }} shadow={0} bg={todo.length ? c.mint : undefined}>
-              <Num size={22} color={todo.length ? '#1B1A2E' : undefined}>{todo.length}</Num>
-              <T v="small" color={todo.length ? '#1B1A2E' : undefined}>pronos à faire</T>
+            <Card style={{ flex: 1 }}>
+              <Num size={36} color={todo.length ? c.accent : undefined}>{todo.length}</Num>
+              <T v="caption">pronos à faire</T>
             </Card>
-            <Card style={{ flex: 1 }} shadow={0}>
-              <Num size={22}>{fmtInt(totalPts)}</Num>
-              <T v="small">points au total</T>
+            <Card style={{ flex: 1 }}>
+              <Num size={36}>{fmtInt(totalPts)}</Num>
+              <T v="caption">points au total</T>
             </Card>
           </Row>
 
           {todo.length > 0 && (
             <>
-              <SectionTitle>À faire avant jeudi 23:59</SectionTitle>
+              <SectionTitle right="Avant jeudi 23:59">À faire</SectionTitle>
               <Grid gap={10}>{todo.map((a) => <AlbumRow key={a.id} album={a} />)}</Grid>
             </>
           )}
