@@ -43,7 +43,7 @@ export default function Connexion() {
       <Screen narrow>
         <View style={{ gap: 10, marginTop: 24 }}>
           <T v="caption">Pronos entre potes</T>
-          <T v="display" style={{ fontSize: 80, lineHeight: 80, letterSpacing: -1 }}>Face B</T>
+          <T v="display" style={{ fontSize: 48, lineHeight: 54, letterSpacing: -1.2 }}>Face B</T>
           <T>Devine les ventes de la 1re semaine des albums. Le SNEP tranche le vendredi. Pas de débat.</T>
         </View>
         <Card padding={18}>

@@ -1,5 +1,4 @@
-import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -23,8 +22,7 @@ function Navigator() {
   const { wide } = useLayout();
   const { c, isDark } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
-    InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic,
-    Inter_400Regular, Inter_500Medium, Inter_600SemiBold,
+    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold,
   });
   const loaded = (fontsLoaded || !!fontError) && ready;
 

@@ -26,8 +26,8 @@ export function Screen({ children, title, kicker, back, right, onRefresh, refres
             style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -6 }}>
             {({ pressed }) => (
               <>
-                <Icon name="retour" size={20} color={c.text} stroke={1.5} />
-                <T v="label" style={{ opacity: pressed ? 0.6 : 1 }}>Retour</T>
+                <Icon name="retour" size={22} color={c.accent} stroke={2} />
+                <T v="label" color={c.accent} style={{ fontSize: 17, opacity: pressed ? 0.6 : 1 }}>Retour</T>
               </>
             )}
           </Pressable>

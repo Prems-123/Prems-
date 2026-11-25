@@ -1,6 +1,6 @@
-// Primitives du design system Face B « Édito » : texte, cartes, boutons,
-// étiquettes, champs, avatars. Pas de contour épais ni d'ombre portée :
-// la hiérarchie vient de la typo (sérif italique / Inter) et des filets.
+// Primitives du design system Face B « Épure » : texte, cartes, boutons,
+// étiquettes, champs, avatars. Cartes blanches sans contour sur fond gris,
+// hiérarchie par la graisse et la taille (Inter), accent bleu.
 import { Children, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Pressable, Text, TextInput, View,
@@ -14,14 +14,14 @@ import { useLayout } from '../lib/layout';
 type Variant = 'display' | 'h1' | 'h2' | 'h3' | 'body' | 'label' | 'caption' | 'small' | 'num';
 
 const variants: Record<Variant, TextStyle> = {
-  display: { fontFamily: font.display, fontSize: 48, lineHeight: 52, letterSpacing: -0.5 },
-  h1: { fontFamily: font.display, fontSize: 36, lineHeight: 40, letterSpacing: -0.3 },
-  h2: { fontFamily: font.display, fontSize: 26, lineHeight: 30 },
-  h3: { fontFamily: font.medium, fontSize: 15, lineHeight: 20 },
+  display: { fontFamily: font.bold, fontSize: 40, lineHeight: 46, letterSpacing: -0.8 },
+  h1: { fontFamily: font.bold, fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
+  h2: { fontFamily: font.semi, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
+  h3: { fontFamily: font.semi, fontSize: 16, lineHeight: 21, letterSpacing: -0.2 },
   body: { fontFamily: font.body, fontSize: 15, lineHeight: 22 },
-  label: { fontFamily: font.medium, fontSize: 14, lineHeight: 18 },
-  caption: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, letterSpacing: 1.4, textTransform: 'uppercase' },
-  small: { fontFamily: font.body, fontSize: 12, lineHeight: 17 },
+  label: { fontFamily: font.medium, fontSize: 15, lineHeight: 20 },
+  caption: { fontFamily: font.semi, fontSize: 13, lineHeight: 17 },
+  small: { fontFamily: font.body, fontSize: 13, lineHeight: 18 },
   num: { fontFamily: font.medium, fontSize: 18, fontVariant: ['tabular-nums'] },
 };
 
@@ -32,17 +32,15 @@ export function T({ v = 'body', color, style, ...rest }: TextProps & { v?: Varia
   return <Text {...rest} style={[variants[v], { color: resolved }, style]} />;
 }
 
-/** Chiffre : Inter tabulaire pour les petits, sérif italique pour les grands (≥ 28). */
-export function Num({ size = 18, color, serif, style, children }: {
-  size?: number; color?: string; serif?: boolean; style?: StyleProp<TextStyle>; children: ReactNode;
+/** Chiffre tabulaire : semi-gras pour les petits, gras serré pour les grands (≥ 28). */
+export function Num({ size = 18, color, style, children }: {
+  size?: number; color?: string; style?: StyleProp<TextStyle>; children: ReactNode;
 }) {
   const { c } = useTheme();
-  const display = serif ?? size >= 28;
+  const big = size >= 28;
   return (
     <Text style={[
-      display
-        ? { fontFamily: font.display, fontSize: size * 1.15, lineHeight: size * 1.25, letterSpacing: size > 40 ? -1 : -0.3 }
-        : { fontFamily: font.medium, fontSize: size, fontVariant: ['tabular-nums'] },
+      { fontFamily: big ? font.bold : font.semi, fontSize: size, letterSpacing: big ? -size / 40 : 0, fontVariant: ['tabular-nums'] },
       { color: color ?? c.text }, style,
     ]}>
       {children}
@@ -88,26 +86,25 @@ export function Button({
     return (
       <Pressable onPress={onPress} disabled={disabled} hitSlop={8} accessibilityRole="button" style={[{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }, style]}>
         {({ pressed }) => (
-          <T v="label" color={c.text2} style={{ textDecorationLine: 'underline', fontSize: small ? 13 : 14, opacity: pressed ? 0.6 : 1 }}>{label}</T>
+          <T v="label" color={c.primary} style={{ fontSize: small ? 14 : 15, opacity: pressed ? 0.6 : 1 }}>{label}</T>
         )}
       </Pressable>
     );
   }
   const isDisabled = disabled || loading;
   const filled = kind === 'primary';
-  const fg = isDisabled ? c.disabledText : filled ? c.onPrimary : kind === 'danger' ? c.error : c.text;
+  const fg = isDisabled ? c.disabledText : filled ? c.onPrimary : kind === 'danger' ? c.error : c.primary;
   return (
     <Pressable onPress={onPress} disabled={isDisabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!isDisabled }} style={style}>
       {({ pressed }) => (
         <View style={{
-          height: small ? 40 : 50, paddingHorizontal: small ? 16 : 22, borderRadius: radius.pill,
-          backgroundColor: isDisabled && filled ? c.disabledBg : filled ? c.primary : 'transparent',
-          borderWidth: filled ? 0 : 1, borderColor: kind === 'danger' ? c.error : c.line,
+          height: small ? 40 : 52, paddingHorizontal: small ? 16 : 22, borderRadius: small ? radius.field : radius.button,
+          backgroundColor: isDisabled ? c.disabledBg : filled ? c.primary : c.surface,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
           opacity: pressed ? 0.75 : 1,
         }}>
           {loading ? <ActivityIndicator color={fg} /> : icon}
-          <T v="label" color={fg} style={{ fontSize: small ? 13 : 15 }}>{label}</T>
+          <T v="label" color={fg} style={{ fontFamily: font.semi, fontSize: small ? 14 : 17 }}>{label}</T>
         </View>
       )}
     </Pressable>
@@ -130,28 +127,28 @@ export function IconButton({ children, onPress, onLongPress, onPressOut, size = 
   );
 }
 
-/** Lien texte souligné (accent). */
+/** Lien texte (accent). */
 export function TextLink({ label, onPress, style }: { label: string; onPress: () => void; style?: StyleProp<TextStyle> }) {
   const { c } = useTheme();
   return (
     <Text onPress={onPress} accessibilityRole="link" suppressHighlighting
-      style={[{ fontFamily: font.medium, fontSize: 13, color: c.accent, textDecorationLine: 'underline' }, style]}>
+      style={[{ fontFamily: font.medium, fontSize: 14, color: c.accent }, style]}>
       {label}
     </Text>
   );
 }
 
 // ─── Étiquette d'état ─────────────────────────────────────────────────────
-/** Petite capitale espacée, précédée d'un point ou d'une icône. */
+/** Petite pastille grise, avec un point ou une icône en option. */
 export function Tag({ label, color, dot, icon, style }: {
   label: string; color?: string; dot?: string; icon?: ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }, style]}>
-      {dot ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot }} /> : null}
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: c.sand, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }, style]}>
+      {dot ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: dot }} /> : null}
       {icon}
-      <Text style={{ fontFamily: font.medium, fontSize: 10.5, letterSpacing: 1.2, textTransform: 'uppercase', color: color ?? c.text3 }}>{label}</Text>
+      <Text style={{ fontFamily: font.medium, fontSize: 12, color: color ?? c.text3 }}>{label}</Text>
     </View>
   );
 }
@@ -171,8 +168,8 @@ export function Field({ label, error, hint, style, ...rest }: TextInputProps & {
         style={{
           height: 48, borderWidth: 1, borderRadius: radius.field, paddingHorizontal: 14,
           fontFamily: font.body, fontSize: 16, color: c.text,
-          borderColor: error ? c.error : focus ? c.text : c.line,
-          backgroundColor: c.surface,
+          borderColor: error ? c.error : focus ? c.primary : 'transparent',
+          backgroundColor: c.sand,
           outlineWidth: 0,
         }}
       />
@@ -185,8 +182,8 @@ export function Field({ label, error, hint, style, ...rest }: TextInputProps & {
 export function Avatar({ pseudo, me, size = 36 }: { pseudo: string; me?: boolean; size?: number }) {
   const { c } = useTheme();
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: me ? c.text : c.sand, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: font.medium, fontSize: size * 0.32, color: me ? c.bg : c.text2 }}>{me ? 'Toi' : initials(pseudo)}</Text>
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: me ? c.primary : c.line, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontFamily: font.semi, fontSize: size * 0.32, color: me ? c.onPrimary : c.text2 }}>{me ? 'Toi' : initials(pseudo)}</Text>
     </View>
   );
 }
@@ -206,10 +203,10 @@ export function Grid({ children, gap = 12 }: { children: ReactNode; gap?: number
   );
 }
 
-/** Titre de section : sérif italique, mention discrète à droite. */
+/** Titre de section, mention discrète à droite. */
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <Row style={{ justifyContent: 'space-between', alignItems: 'baseline', marginTop: 12, flexWrap: 'wrap' }}>
+    <Row style={{ justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10, paddingHorizontal: 4, flexWrap: 'wrap' }}>
       <T v="h2">{children}</T>
       {typeof right === 'string' ? <T v="small">{right}</T> : right}
     </Row>

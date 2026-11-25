@@ -15,7 +15,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }}
       tabBar={({ state, navigateToTab }) => wide ? null : (
-        <View style={{ backgroundColor: c.bg, borderTopWidth: 1, borderColor: c.line, flexDirection: 'row', paddingHorizontal: 8, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8) }}>
+        <View style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line, flexDirection: 'row', paddingHorizontal: 8, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8) }}>
           {state.routes.map((route, i) => {
             const tab = TABS.find((t) => t.name === route.name);
             if (!tab) return null;
@@ -29,8 +29,8 @@ export default function TabLayout() {
                 onPress={() => { if (!focused) navigateToTab(route.key); }}
                 style={{ flex: 1, alignItems: 'center', gap: 3, minHeight: 44, justifyContent: 'center' }}
               >
-                <Icon name={tab.icon} size={22} color={focused ? c.text : c.text3} stroke={1.5} />
-                <T style={{ fontSize: 10, lineHeight: 13, fontFamily: focused ? font.semi : font.medium, color: focused ? c.text : c.text3 }}>{tab.title}</T>
+                <Icon name={tab.icon} size={24} color={focused ? c.accent : c.text3} stroke={1.7} />
+                <T style={{ fontSize: 10, lineHeight: 13, fontFamily: focused ? font.semi : font.medium, color: focused ? c.accent : c.text3 }}>{tab.title}</T>
               </Pressable>
             );
           })}

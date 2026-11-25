@@ -21,18 +21,18 @@ export type ChannelSpec = {
 
 export const CHANNEL_SPECS: ChannelSpec[] = [
   {
-    key: 'physical', label: 'Physique', hint: 'CD, vinyles, cassettes vendus en 1re semaine.',
+    key: 'physical', label: 'Physique', hint: 'CD, vinyles, cassettes',
     scale: 'log', min: 100, max: 100_000, snap: 10,
     ticks: [{ value: 1000, label: '1 k' }, { value: 5000, label: '5 k' }, { value: 20000, label: '20 k' }],
   },
   {
-    key: 'download', label: 'Téléchargement', hint: 'Albums achetés en téléchargement. Rarement plus de 500.',
+    key: 'download', label: 'Téléchargement', hint: 'Rarement plus de 500',
     scale: 'linear', min: 0, max: 2000, snap: 1,
     ticks: [{ value: 100, label: '100' }, { value: 500, label: '500' }, { value: 1000, label: '1 000' }],
   },
   {
     key: 'streaming', label: 'Streaming',
-    hint: "En équivalents ventes (règle du SNEP), pas en nombre d'écoutes.",
+    hint: 'En équivalents ventes',
     scale: 'log', min: 500, max: 300_000, snap: 100,
     ticks: [{ value: 5000, label: '5 k' }, { value: 20000, label: '20 k' }, { value: 100000, label: '100 k' }],
   },
@@ -93,10 +93,10 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
     <View style={{ gap: 10, opacity: disabled ? 0.6 : 1 }}>
       <Row style={{ justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="label" style={{ fontSize: 15 }}>{spec.label}</T>
+          <T v="label" style={{ fontSize: 16 }}>{spec.label}</T>
           <T v="small">{spec.hint}</T>
         </View>
-        <Row gap={0} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.field, backgroundColor: c.surface }}>
+        <Row gap={0} style={{ borderRadius: radius.field, backgroundColor: c.sand, padding: 2 }}>
           <IconButton label={`Retirer 1 en ${spec.label}`} onPress={() => bump(-1)} onLongPress={() => startBurst(-1)} onPressOut={stopBurst} size={40}>
             <T v="label" color={c.text2} style={{ fontSize: 18 }}>−</T>
           </IconButton>
@@ -109,7 +109,7 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
             placeholder="0"
             placeholderTextColor={c.text3}
             accessibilityLabel={spec.label}
-            style={{ width: 84, textAlign: 'center', fontFamily: font.medium, fontSize: 17, color: c.text, fontVariant: ['tabular-nums'], paddingVertical: 4, outlineWidth: 0 }}
+            style={{ width: 80, textAlign: 'center', fontFamily: font.semi, fontSize: 17, color: c.text, fontVariant: ['tabular-nums'], paddingVertical: 4, outlineWidth: 0 }}
           />
           <IconButton label={`Ajouter 1 en ${spec.label}`} onPress={() => bump(1)} onLongPress={() => startBurst(1)} onPressOut={stopBurst} size={40}>
             <T v="label" color={c.text2} style={{ fontSize: 18 }}>+</T>
@@ -132,10 +132,10 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => set(fromPos(Math.min(1, Math.max(0, pos + (e.nativeEvent.actionName === 'increment' ? 0.05 : -0.05))), spec))}
       >
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 11, height: 2, borderRadius: 1, backgroundColor: c.line }}>
-          <View style={{ height: '100%', width: `${pos * 100}%`, backgroundColor: c.text }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 4, borderRadius: 2, backgroundColor: c.line, overflow: 'hidden' }}>
+          <View style={{ height: '100%', width: `${pos * 100}%`, backgroundColor: c.primary }} />
         </View>
-        <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: `${pos * 100}%`, marginLeft: -8, width: 16, height: 16, borderRadius: 8, backgroundColor: c.text }} />
+        <View pointerEvents="none" style={{ position: 'absolute', top: 3, left: `${pos * 100}%`, marginLeft: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#FFFFFF', boxShadow: '0px 1px 4px rgba(0,0,0,0.25)' }} />
         {spec.ticks.map((t) => (
           <View key={t.value} pointerEvents="none" style={{ position: 'absolute', top: 22, left: `${toPos(t.value, spec) * 100}%`, alignItems: 'center', width: 50, marginLeft: -25 }}>
             <T v="small" style={{ fontSize: 10 }}>{t.label}</T>

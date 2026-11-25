@@ -15,7 +15,7 @@ export function LeaderLine({ row, me, tied, selected, onPress }: {
         paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12,
         backgroundColor: me ? c.sand : c.surface, borderWidth: 1, borderColor: selected ? c.text : 'transparent',
       }}>
-        <T style={{ width: 34, textAlign: 'center', fontFamily: font.display, fontSize: tied ? 20 : 24, color: row.rank <= 3 && row.points > 0 ? c.text : c.text3 }}>
+        <T style={{ width: 34, textAlign: 'center', fontFamily: font.bold, fontSize: tied ? 15 : 17, color: row.rank <= 3 && row.points > 0 ? c.text : c.text3 }}>
           {row.rank}{tied ? '=' : ''}
         </T>
         <Avatar pseudo={row.pseudo} me={me} size={32} />

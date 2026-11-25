@@ -27,7 +27,7 @@ export function Sidebar() {
   const active = activeTab(usePathname());
   return (
     <View role="navigation" style={{ width: SIDEBAR, paddingHorizontal: 20, paddingVertical: 28, gap: 32, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>
-      <T v="h1" style={{ fontSize: 34, lineHeight: 38 }}>Face B</T>
+      <T v="h1" style={{ fontSize: 28, lineHeight: 34 }}>Face B</T>
       <View style={{ gap: 2, flex: 1 }}>
         {TABS.map((t) => {
           const on = t.name === active;
@@ -35,8 +35,8 @@ export function Sidebar() {
             <Pressable key={t.name} role="link" aria-current={on ? 'page' : undefined} onPress={() => router.navigate(t.href)}>
               {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
                 <Row gap={12} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on || pressed || hovered ? c.sand : 'transparent' }}>
-                  <Icon name={t.icon} size={20} color={on ? c.text : c.text3} stroke={1.5} />
-                  <T v="label" color={on ? c.text : c.text2} style={{ fontFamily: on ? font.semi : font.medium }}>{t.title}</T>
+                  <Icon name={t.icon} size={20} color={on ? c.accent : c.text3} stroke={1.7} />
+                  <T v="label" color={on ? c.accent : c.text2} style={{ fontFamily: on ? font.semi : font.medium }}>{t.title}</T>
                 </Row>
               )}
             </Pressable>

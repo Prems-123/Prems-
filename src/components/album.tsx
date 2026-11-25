@@ -6,7 +6,7 @@ import { countdown, fmtDay, fmtInt, fromSqlDate } from '../lib/format';
 import { useNow } from '../lib/hooks';
 import { sumSplit } from '../lib/scoring';
 import { albumStatus, isOpen, STATUS_LABEL, type AlbumStatus } from '../lib/status';
-import { radius, useTheme } from '../theme/tokens';
+import { font, radius, useTheme } from '../theme/tokens';
 import { Icon } from './icons';
 import { Card, Num, Row, T, Tag } from './ui';
 
@@ -24,8 +24,8 @@ export function StatusTag({ status }: { status: AlbumStatus }) {
   const { c } = useTheme();
   const label = STATUS_LABEL[status];
   switch (status) {
-    case 'open': return <Tag label={label} dot={c.success} color={c.text2} />;
-    case 'closing': return <Tag label={label} dot={c.accent} color={c.accent} />;
+    case 'open': return <Tag label={label} dot={c.live} color={c.text2} />;
+    case 'closing': return <Tag label={label} dot={c.error} color={c.error} />;
     case 'locked': return <Tag label={label} icon={<Icon name="verrou" size={11} color={c.text3} stroke={1.8} />} />;
     case 'published': return <Tag label={label} color={c.text} />;
     case 'cancelled': return <Tag label={label} color={c.error} />;
@@ -33,12 +33,12 @@ export function StatusTag({ status }: { status: AlbumStatus }) {
   }
 }
 
-export function CountdownText({ target, seconds = true, size = 13 }: { target: string; seconds?: boolean; size?: number }) {
+export function CountdownText({ target, seconds = true, size = 13, color }: { target: string; seconds?: boolean; size?: number; color?: string }) {
   const now = useNow();
   const { c } = useTheme();
   const cd = countdown(new Date(target), now);
   return (
-    <Num size={size} color={c.text2}>
+    <Num size={size} color={color ?? c.text}>
       {cd.d} j {cd.h} h {cd.m} min{seconds ? ` ${cd.s} s` : ''}
     </Num>
   );
@@ -74,7 +74,7 @@ export function AlbumRow({ album, pred, score }: { album: AlbumWithResult; pred?
               {album.release_date ? <T v="small" style={{ fontSize: 11 }}>{fmtDay(fromSqlDate(album.release_date))}{album.genre ? ` · ${album.genre}` : ''}</T> : null}
             </View>
             {status === 'published' && score ? (
-              <Num size={24} serif color={c.success}>+{score.points}</Num>
+              <Num size={15} color={c.success}>+{score.points} pts</Num>
             ) : (
               <StatusTag status={status} />
             )}
@@ -97,15 +97,15 @@ export function AlbumOpenCard({ album, pred }: { album: AlbumWithResult; pred?: 
           <Row gap={14} style={{ alignItems: 'stretch' }}>
             <Cover color={album.cover_color} size={96} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <T v="h2" numberOfLines={2} style={{ fontSize: 24, lineHeight: 26 }}>{album.title}</T>
-              <T v="caption" color={c.text} style={{ fontSize: 12, letterSpacing: 1.2 }} numberOfLines={1}>{album.artist}</T>
-              <T v="small">{album.release_date ? fmtDay(fromSqlDate(album.release_date)) : ''}{album.genre ? ` · ${album.genre}` : ''}</T>
+              <T v="h3" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{album.title}</T>
+              <T v="body" color={c.text3} numberOfLines={1}>{album.artist}</T>
+              <T v="small" style={{ fontSize: 13 }}>{album.release_date ? fmtDay(fromSqlDate(album.release_date)) : ''}{album.genre ? ` · ${album.genre}` : ''}</T>
               <Row style={{ marginTop: 'auto', paddingTop: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                {album.locks_at ? <CountdownText target={album.locks_at} seconds={false} size={12} /> : <StatusTag status={status} />}
+                {album.locks_at ? <CountdownText target={album.locks_at} seconds={false} size={13} color={c.accent} /> : <StatusTag status={status} />}
                 {pred ? (
                   <T v="small" color={c.text}>Ton prono · {fmtInt(sumSplit(pred))}</T>
                 ) : (
-                  <T v="small" color={c.accent} style={{ textDecorationLine: 'underline' }}>Pronostiquer</T>
+                  <T v="small" color={c.accent} style={{ fontFamily: font.semi }}>Pronostiquer ›</T>
                 )}
               </Row>
             </View>

@@ -83,17 +83,18 @@ export default function AlbumScreen() {
         <View style={{ width: '100%', maxWidth: columns === 2 ? 340 : 280 }}>
           <Cover color={album.cover_color} size="100%" shadow />
         </View>
-        <View style={{ alignItems: 'center', gap: 6 }}>
-          <T v="caption" style={{ textAlign: 'center' }}>
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <T v="h1" style={{ textAlign: 'center', fontSize: 24, lineHeight: 30, letterSpacing: -0.4 }}>{album.title}</T>
+          <T v="body" color={c.accent} style={{ fontSize: 18, lineHeight: 24, textAlign: 'center' }}>{album.artist}</T>
+          <T v="small" style={{ textAlign: 'center', marginTop: 2 }}>
             {[album.genre, album.release_date ? fmtDay(fromSqlDate(album.release_date)) : null].filter(Boolean).join(' · ')}
           </T>
-          <T v="display" style={{ textAlign: 'center', fontSize: 44, lineHeight: 46 }}>{album.title}</T>
-          <T v="caption" color={c.text} style={{ fontSize: 13, letterSpacing: 1.4, textAlign: 'center' }}>{album.artist}</T>
         </View>
         {open && album.locks_at ? (
-          <Row gap={8} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
-            <T v="small">Ferme dans</T>
-            <CountdownText target={album.locks_at} size={12} />
+          <Row gap={8} style={{ backgroundColor: c.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
+            <T v="small" color={c.text3}>Ferme dans</T>
+            <CountdownText target={album.locks_at} size={13} seconds={false} />
           </Row>
         ) : (
           <StatusTag status={status} />
@@ -118,11 +119,10 @@ export default function AlbumScreen() {
               ))}
             </View>
           </Card>
-          <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderTopColor: c.text, borderBottomColor: c.line, paddingVertical: 16, gap: 4 }}>
-            <T v="caption">Total · équivalents ventes</T>
-            <Num size={60}>{fmtInt(draftTotal)}</Num>
-            <T v="small">Physique + téléchargement + streaming converti en ventes</T>
-            <View style={{ gap: 4, marginTop: 8 }}>
+          <Card padding={16}>
+            <T v="small" color={c.text3}>Total · équivalents ventes</T>
+            <Num size={40}>{fmtInt(draftTotal)}</Num>
+            <View style={{ gap: 4, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
               {album.previous_week1 != null && (
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T v="small">Son album précédent, 1re semaine</T>
@@ -134,7 +134,7 @@ export default function AlbumScreen() {
                 <T v="small" color={c.text}>cachés jusqu'au verrou</T>
               </Row>
             </View>
-          </View>
+          </Card>
           {!complete && <T v="small">Remplis les 3 canaux (0 est accepté) pour valider.</T>}
           <Button label={mine ? (dirty ? 'Mettre à jour mon prono' : 'Prono enregistré') : 'Valider mon prono'} onPress={save} loading={saving} disabled={!complete || !dirty} />
           <T v="small" style={{ textAlign: 'center' }}>Modifiable jusqu'à {fmtDayTime(lastMinute(album.locks_at!))}.</T>
