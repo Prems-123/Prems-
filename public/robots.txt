@@ -1,0 +1,3 @@
+# Site non répertorié : ne pas indexer.
+User-agent: *
+Disallow: /
