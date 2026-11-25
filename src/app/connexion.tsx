@@ -42,13 +42,11 @@ export default function Connexion() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen narrow>
         <View style={{ gap: 10, marginTop: 24 }}>
-          <View style={{ alignSelf: 'flex-start', backgroundColor: c.sun, borderWidth: 2, borderColor: '#1B1A2E', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, transform: [{ rotate: '-3deg' }] }}>
-            <T v="label" color="#1B1A2E" style={{ fontSize: 12 }}>Pronos entre potes</T>
-          </View>
-          <T v="display" style={{ fontSize: 64, lineHeight: 64 }}>Face B</T>
+          <T v="caption">Pronos entre potes</T>
+          <T v="display" style={{ fontSize: 80, lineHeight: 80, letterSpacing: -1 }}>Face B</T>
           <T>Devine les ventes de la 1re semaine des albums. Le SNEP tranche le vendredi. Pas de débat.</T>
         </View>
-        <Card shadow={4} padding={18}>
+        <Card padding={18}>
           <View style={{ gap: 14 }}>
             <T v="h2">{mode === 'in' ? 'Connexion' : 'Créer un compte'}</T>
             <GoogleButton onError={setError} />

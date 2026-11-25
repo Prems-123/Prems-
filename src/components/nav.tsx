@@ -3,7 +3,7 @@ import { router, usePathname } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { SIDEBAR } from '../lib/layout';
-import { useTheme } from '../theme/tokens';
+import { font, useTheme } from '../theme/tokens';
 import { Icon, type IconName } from './icons';
 import { Avatar, Row, T } from './ui';
 
@@ -26,20 +26,17 @@ export function Sidebar() {
   const { profile } = useAuth();
   const active = activeTab(usePathname());
   return (
-    <View role="navigation" style={{ width: SIDEBAR, padding: 20, gap: 28, borderRightWidth: 2, borderColor: c.stroke, backgroundColor: c.bg }}>
-      <T v="display" style={{ fontSize: 30, lineHeight: 34 }}>Face B</T>
-      <View style={{ gap: 8, flex: 1 }}>
+    <View role="navigation" style={{ width: SIDEBAR, paddingHorizontal: 20, paddingVertical: 28, gap: 32, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>
+      <T v="h1" style={{ fontSize: 34, lineHeight: 38 }}>Face B</T>
+      <View style={{ gap: 2, flex: 1 }}>
         {TABS.map((t) => {
           const on = t.name === active;
           return (
             <Pressable key={t.name} role="link" aria-current={on ? 'page' : undefined} onPress={() => router.navigate(t.href)}>
-              {({ pressed }) => (
-                <Row gap={12} style={{
-                  minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 2,
-                  borderColor: on ? '#1B1A2E' : 'transparent', backgroundColor: on ? c.sun : pressed ? c.sand : 'transparent',
-                }}>
-                  <Icon name={t.icon} size={22} color={on ? '#1B1A2E' : c.text3} />
-                  <T v="label" color={on ? '#1B1A2E' : c.text2}>{t.title}</T>
+              {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+                <Row gap={12} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on || pressed || hovered ? c.sand : 'transparent' }}>
+                  <Icon name={t.icon} size={20} color={on ? c.text : c.text3} stroke={1.5} />
+                  <T v="label" color={on ? c.text : c.text2} style={{ fontFamily: on ? font.semi : font.medium }}>{t.title}</T>
                 </Row>
               )}
             </Pressable>
@@ -48,7 +45,7 @@ export function Sidebar() {
       </View>
       {profile ? (
         <Row gap={10}>
-          <Avatar pseudo={profile.pseudo} me size={36} />
+          <Avatar pseudo={profile.pseudo} me size={32} />
           <T v="label" numberOfLines={1} style={{ flex: 1 }}>{profile.pseudo}</T>
         </Row>
       ) : null}

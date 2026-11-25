@@ -83,15 +83,15 @@ export default function Resultats() {
   return (
     <Screen narrow back kicker={`${album.artist} · ${album.title}`} title="Chiffres SNEP">
       <Notice>Saisis les chiffres de la 1re semaine, à l'unité. Le streaming est en équivalents ventes (pas en nombre de streams).</Notice>
-      <Card shadow={4} padding={16}>
+      <Card padding={16}>
         <View style={{ gap: 14 }}>
           <T v="label">Qu'est-ce qui a été publié ?</T>
           <View style={{ gap: 8 }}>
             {MODES.map((m) => (
               <Pressable key={m.key} onPress={() => setMode(m.key)} accessibilityRole="radio" accessibilityState={{ selected: mode === m.key }}
-                style={{ borderWidth: 2, borderColor: mode === m.key ? c.primary : c.stroke, backgroundColor: mode === m.key ? c.lavender : c.surface, borderRadius: 14, padding: 12 }}>
-                <T v="label" color={mode === m.key ? '#1B1A2E' : undefined}>{m.label}</T>
-                <T v="small" color={mode === m.key ? '#3B3A52' : undefined}>{m.help}</T>
+                style={{ borderWidth: 1, borderColor: mode === m.key ? c.text : c.line, backgroundColor: mode === m.key ? c.sand : c.surface, borderRadius: 10, padding: 12 }}>
+                <T v="label">{m.label}</T>
+                <T v="small">{m.help}</T>
               </Pressable>
             ))}
           </View>

@@ -36,17 +36,15 @@ export default function Sorties() {
 
       {data && (
         <>
-          <SectionTitle>À pronostiquer · ferme jeudi 23:59</SectionTitle>
+          <SectionTitle right="Ferme jeudi 23:59">À pronostiquer</SectionTitle>
           {groups.open.length ? (
-            <Grid gap={14}>
+            <Grid gap={12}>
               {groups.open.map((a) => <AlbumOpenCard key={a.id} album={a} pred={data.preds.get(a.id)} />)}
             </Grid>
           ) : (
-            <Card padding={24}>
-              <View style={{ alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 96, height: 96, borderRadius: 48, borderWidth: 2, borderStyle: 'dashed', borderColor: c.text3, backgroundColor: c.sand, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="sorties" size={40} color={c.text3} stroke={1.8} />
-                </View>
+            <Card outline padding={28}>
+              <View style={{ alignItems: 'center', gap: 10 }}>
+                <Icon name="sorties" size={32} color={c.text3} stroke={1.2} />
                 <T v="h2">Semaine calme</T>
                 <T style={{ textAlign: 'center' }}>Aucune sortie suivie n'est ouverte aux pronos pour l'instant.</T>
               </View>
@@ -55,7 +53,7 @@ export default function Sorties() {
 
           {groups.locked.length > 0 && (
             <>
-              <SectionTitle>Verrouillés · chiffres à venir</SectionTitle>
+              <SectionTitle right="Chiffres à venir">Verrouillés</SectionTitle>
               <Grid gap={10}>
                 {groups.locked.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}
               </Grid>
@@ -64,7 +62,7 @@ export default function Sorties() {
 
           {groups.done.length > 0 && (
             <>
-              <SectionTitle>Résultats · source SNEP</SectionTitle>
+              <SectionTitle right="Source SNEP">Résultats</SectionTitle>
               <Grid gap={10}>
                 {groups.done.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />)}
               </Grid>
@@ -73,7 +71,7 @@ export default function Sorties() {
 
           {groups.later.length > 0 && (
             <>
-              <SectionTitle>Annoncés sans date · annulés</SectionTitle>
+              <SectionTitle>Annoncés, annulés</SectionTitle>
               <Grid gap={10}>
                 {groups.later.map((a) => <AlbumRow key={a.id} album={a} />)}
               </Grid>

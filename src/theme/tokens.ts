@@ -1,85 +1,68 @@
-// Jetons du design system Face B v0.1 (clair / sombre).
+// Jetons du design system Face B v0.2 « Édito » (clair / sombre).
+// Papier chaud, encre presque noire, filets fins ; une seule couleur
+// d'accent (lie-de-vin) réservée aux liens et aux points d'attention.
 import { useColorScheme } from 'react-native';
 
-const brand = {
-  violet: '#5B3DF5',
-  navy: '#1B1A2E',
-  coral: '#FF6B4A',
-  sun: '#FFD84D',
-  mint: '#B8F2D0',
-  lavender: '#E6E0FF',
-  blush: '#FFE3DB',
-  gold: '#F2C230',
-  silver: '#C9CCD6',
-  bronze: '#D98E4F',
-};
-
 export const light = {
-  ...brand,
-  bg: '#FFFDF7',
+  bg: '#F4F2EE', // papier
   surface: '#FFFFFF',
-  sand: '#F4F1E8',
-  line: '#E6E2D6',
-  text: '#1B1A2E',
-  text2: '#3B3A52',
-  text3: '#5E5C75',
-  stroke: '#1B1A2E',
-  shadow: '#1B1A2E',
-  primary: '#5B3DF5',
+  sand: '#ECE9E3', // aplat discret (champs, avatars, sélection)
+  line: '#DDD8CF', // filets
+  text: '#161514',
+  text2: '#4A4640',
+  text3: '#6B6760',
+  primary: '#161514', // boutons principaux : encre
   onPrimary: '#FFFFFF',
-  disabledBg: '#F4F1E8',
-  disabledStroke: '#C9C5B8',
-  disabledText: '#8E8AA0',
-  success: '#127A43',
-  successBg: '#DDF5E7',
-  error: '#B83A1F',
-  errorBg: '#FDE3DC',
-  warning: '#8A5A00',
-  warningBg: '#FFF1C9',
-  info: '#2457C5',
-  infoBg: '#E1EAFE',
+  accent: '#8A2B1F', // liens, « ferme bientôt »
+  disabledBg: '#E4E0D8',
+  disabledText: '#8C877E',
+  success: '#1E6B45',
+  successBg: '#E3EFE6',
+  error: '#A3341F',
+  errorBg: '#F6E3DE',
+  warning: '#7A5600',
+  warningBg: '#F5ECD6',
+  info: '#2B4A6F',
+  infoBg: '#E5EBF1',
+  overlay: 'rgba(22,21,20,0.16)',
 };
 
 export type Palette = typeof light;
 
 export const dark: Palette = {
-  ...light,
-  bg: '#14132A',
-  surface: '#201F3B',
-  sand: '#2A2948',
-  line: '#34335A',
-  text: '#FFF8EA',
-  text2: '#CFCBE0',
-  text3: '#9B98B5',
-  stroke: '#4A4878',
-  shadow: '#07061A',
-  primary: '#8A73FF',
-  onPrimary: '#14132A',
-  disabledBg: '#2A2948',
-  disabledStroke: '#4A4878',
-  disabledText: '#6F6C8F',
-  success: '#5FD39A',
-  successBg: '#1E3B30',
-  error: '#FF8F75',
-  errorBg: '#45242A',
-  warning: '#FFD27A',
-  warningBg: '#3D3420',
-  info: '#8FB0FF',
-  infoBg: '#232F55',
+  bg: '#121110',
+  surface: '#1C1B19',
+  sand: '#272522',
+  line: '#34312D',
+  text: '#F2EFE9',
+  text2: '#C9C4BA',
+  text3: '#9A948A',
+  primary: '#F2EFE9',
+  onPrimary: '#121110',
+  accent: '#E39A86',
+  disabledBg: '#272522',
+  disabledText: '#6F6A62',
+  success: '#7CC79A',
+  successBg: '#1D2E23',
+  error: '#F09682',
+  errorBg: '#3A221D',
+  warning: '#E8C377',
+  warningBg: '#332A17',
+  info: '#9DB8D9',
+  infoBg: '#1E2833',
+  overlay: 'rgba(0,0,0,0.4)',
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, screen: 20, xl: 24, section: 32, xxl: 48 } as const;
-export const radius = { sticker: 8, field: 14, card: 18, sheet: 28, cover: 10, pill: 999 } as const;
-export const shadow = { s: 2, m: 4, l: 6 } as const;
+export const radius = { field: 10, card: 14, cover: 4, pill: 999 } as const;
 
 export const font = {
-  display: 'Unbounded_900Black',
-  title: 'Unbounded_700Bold',
-  titleMedium: 'Unbounded_500Medium',
-  body: 'Manrope_500Medium',
-  bodySemi: 'Manrope_600SemiBold',
-  bodyBold: 'Manrope_700Bold',
-  bodyHeavy: 'Manrope_800ExtraBold',
+  /** Titres : sérif italique, registre édito / mode. */
+  display: 'InstrumentSerif_400Regular_Italic',
+  displayRoman: 'InstrumentSerif_400Regular',
+  body: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semi: 'Inter_600SemiBold',
 } as const;
 
 export function useTheme() {

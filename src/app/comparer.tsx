@@ -7,7 +7,7 @@ import { listAlbums, profiles, scoresFor } from '../lib/api';
 import { useUserId } from '../lib/auth';
 import { fmtInt } from '../lib/format';
 import { useLoad } from '../lib/hooks';
-import { font, useTheme } from '../theme/tokens';
+import { useTheme } from '../theme/tokens';
 
 export default function Comparer() {
   const { ids: raw } = useLocalSearchParams<{ ids: string }>();
@@ -34,12 +34,12 @@ export default function Comparer() {
     <Screen back kicker="Comparaison" title="Face à face">
       <Row gap={10} style={{ flexWrap: 'wrap' }}>
         {people.map((p, i) => (
-          <Card key={p.id} shadow={totals[i] === best ? 4 : 0} shadowColor={c.primary} style={{ flexGrow: 1, flexBasis: '45%' }}>
+          <Card key={p.id} bg={totals[i] === best ? c.sand : undefined} style={{ flexGrow: 1, flexBasis: '45%' }}>
             <Row gap={10}>
               <Avatar pseudo={p.pseudo} me={p.id === uid} />
               <View style={{ flex: 1 }}>
                 <T v="label" numberOfLines={1}>{p.pseudo}</T>
-                <Num size={22}>{fmtInt(totals[i])}</Num>
+                <Num size={30}>{fmtInt(totals[i])}</Num>
                 <T v="small" style={{ fontSize: 11 }}>{totals[i] === best ? 'en tête' : `${fmtInt(totals[i] - best)} pts`}</T>
               </View>
             </Row>
@@ -54,11 +54,11 @@ export default function Comparer() {
         <Card padding={0}>
           <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
             <View style={{ flexGrow: 1 }}>
-              <Row gap={0} style={{ borderBottomWidth: 2, borderColor: c.stroke, backgroundColor: c.sand }}>
+              <Row gap={0} style={{ borderBottomWidth: 1, borderColor: c.line }}>
                 <View style={{ minWidth: 150, flexGrow: 1, padding: 10 }}><T v="caption">Album</T></View>
                 {people.map((p) => (
                   <View key={p.id} style={{ width: COL, padding: 10, alignItems: 'flex-end' }}>
-                    <T v="caption" numberOfLines={1} color={p.id === uid ? c.primary : undefined}>{p.id === uid ? 'Toi' : p.pseudo}</T>
+                    <T v="caption" numberOfLines={1} color={p.id === uid ? c.text : undefined}>{p.id === uid ? 'Toi' : p.pseudo}</T>
                   </View>
                 ))}
               </Row>
@@ -90,7 +90,7 @@ export default function Comparer() {
           </ScrollView>
         </Card>
       )}
-      <T v="small" style={{ fontFamily: font.bodySemi }}>— = pas de prono sur cet album. En vert : le meilleur score de la ligne.</T>
+      <T v="small">— = pas de prono sur cet album. En vert : le meilleur score de la ligne.</T>
     </Screen>
   );
 }

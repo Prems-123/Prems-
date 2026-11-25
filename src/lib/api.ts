@@ -12,6 +12,8 @@ export type Album = {
   locks_at: string | null;
   cancelled: boolean;
   cover_color: string;
+  cover_url: string | null;
+  deezer_id: number | null;
   previous_week1: number | null;
 };
 
@@ -57,6 +59,7 @@ export class ApiError extends Error {
     if (this.message.includes('PRONOS_VERROUILLES')) return 'Trop tard, les pronos de cet album sont verrouillés.';
     if (this.message.includes('CODE_INCONNU')) return "Ce code n'existe pas. Vérifie avec la personne qui t'invite.";
     if (this.message.includes('duplicate key') && this.message.includes('pseudo')) return 'Ce pseudo est déjà pris.';
+    if (this.message.includes('albums_deezer_id_key')) return 'Cet album Deezer est déjà suivi.';
     return this.message;
   }
 }
@@ -163,6 +166,8 @@ export type AlbumInput = {
   release_date: string | null;
   cancelled: boolean;
   cover_color: string;
+  cover_url: string | null;
+  deezer_id: number | null;
   previous_week1: number | null;
 };
 

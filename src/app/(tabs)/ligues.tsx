@@ -7,9 +7,7 @@ import { Button, Card, Field, Grid, Loading, Notice, Row, SectionTitle, T } from
 import { createLeague, friendlyError, joinLeague, myLeagues } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
 import { useLoad } from '../../lib/hooks';
-import { font, useTheme } from '../../theme/tokens';
-
-const LEAGUE_COLORS = ['#FF6B4A', '#FFD84D', '#B8F2D0', '#E6E0FF', '#FFE3DB'];
+import { useTheme } from '../../theme/tokens';
 
 export default function Ligues() {
   const { c } = useTheme();
@@ -57,7 +55,7 @@ export default function Ligues() {
   const forms = (
     <>
       {mode === 'create' && (
-        <Card shadow={4}>
+        <Card>
           <View style={{ gap: 12 }}>
             <Field label="Nom de la ligue" value={name} onChangeText={setName} placeholder="Les Daronnes du Rap" maxLength={40} autoFocus />
             {formError ? <Notice kind="error">{formError}</Notice> : null}
@@ -67,7 +65,7 @@ export default function Ligues() {
         </Card>
       )}
       {mode === 'join' && (
-        <Card shadow={4}>
+        <Card>
           <View style={{ gap: 12 }}>
             <Field label="Code d'invitation" value={code} onChangeText={(t) => setCode(t.toUpperCase())} placeholder="FACEB-7Q2K" autoCapitalize="characters" autoCorrect={false} autoFocus error={formError} />
             <Button label="Rejoindre" onPress={join} loading={busy} disabled={code.trim().length < 6} />
@@ -84,11 +82,9 @@ export default function Ligues() {
       {!data && loading ? <Loading /> : null}
 
       {data && data.length === 0 && mode === 'none' && (
-        <Card padding={24}>
+        <Card outline padding={28}>
           <View style={{ alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 96, height: 96, borderRadius: 48, borderWidth: 2, borderStyle: 'dashed', borderColor: c.text3, backgroundColor: c.sand, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="ligues" size={40} color={c.text3} stroke={1.8} />
-            </View>
+            <Icon name="ligues" size={32} color={c.text3} stroke={1.2} />
             <T v="h2">Pas encore de ligue</T>
             <T style={{ textAlign: 'center' }}>Pronostiquer seul, c'est bien. Gagner contre tes potes, c'est mieux.</T>
             <Button label="Créer une ligue" onPress={() => setMode('create')} />
@@ -102,21 +98,19 @@ export default function Ligues() {
       {data && data.length > 0 && (
         <>
           <Grid gap={14}>
-            {data.map((l, i) => (
+            {data.map((l) => (
               <Pressable key={l.id} onPress={() => router.push(`/ligue/${l.id}`)} accessibilityRole="button">
-                <Card shadow={4} padding={16}>
-                  <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <View style={{ flex: 1 }}>
-                      <T v="h2">{l.name}</T>
-                      <T v="small" style={{ marginTop: 4 }}>{l.member_count} membre{l.member_count > 1 ? 's' : ''} · code {l.code}</T>
-                    </View>
-                    <View style={{ width: 44, height: 44, borderRadius: 12, borderWidth: 2, borderColor: '#1B1A2E', backgroundColor: LEAGUE_COLORS[i % LEAGUE_COLORS.length], alignItems: 'center', justifyContent: 'center' }}>
-                      <T style={{ fontFamily: font.display, fontSize: 15, color: '#1B1A2E' }}>
-                        {l.name.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || l.name.slice(0, 2).toUpperCase()}
-                      </T>
-                    </View>
-                  </Row>
-                </Card>
+                {({ pressed }) => (
+                  <Card padding={16} style={{ opacity: pressed ? 0.8 : 1 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <View style={{ flex: 1 }}>
+                        <T v="h2">{l.name}</T>
+                        <T v="small" style={{ marginTop: 2 }}>{l.member_count} membre{l.member_count > 1 ? 's' : ''} · code {l.code}</T>
+                      </View>
+                      <Icon name="suivant" size={18} color={c.text3} />
+                    </Row>
+                  </Card>
+                )}
               </Pressable>
             ))}
           </Grid>

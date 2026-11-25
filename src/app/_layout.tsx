@@ -1,5 +1,5 @@
-import { Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
-import { Unbounded_500Medium, Unbounded_700Bold, Unbounded_900Black } from '@expo-google-fonts/unbounded';
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -23,8 +23,8 @@ function Navigator() {
   const { wide } = useLayout();
   const { c, isDark } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
-    Unbounded_500Medium, Unbounded_700Bold, Unbounded_900Black,
-    Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
+    InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic,
+    Inter_400Regular, Inter_500Medium, Inter_600SemiBold,
   });
   const loaded = (fontsLoaded || !!fontError) && ready;
 
@@ -71,6 +71,7 @@ function Navigator() {
           <Stack.Screen name="album/[id]" />
           <Stack.Screen name="ligue/[id]" />
           <Stack.Screen name="comparer" />
+          <Stack.Screen name="regles" />
           <Stack.Screen name="rejoindre/[invitation]" />
           <Stack.Screen name="moderation/index" />
           <Stack.Screen name="moderation/album" />
