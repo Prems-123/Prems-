@@ -18,7 +18,7 @@ import { useTheme } from '../theme/tokens';
 SplashScreen.preventAutoHideAsync();
 
 function Navigator() {
-  const { ready, session, profile } = useAuth();
+  const { ready, session, profile, recovery } = useAuth();
   const { wide } = useLayout();
   const { c, isDark } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
@@ -31,8 +31,9 @@ function Navigator() {
   }, [loaded]);
 
   const signedIn = !!session;
-  const needsPseudo = signedIn && profile?.pseudo_set === false;
-  const canPlay = signedIn && !needsPseudo;
+  const resetting = signedIn && recovery;
+  const needsPseudo = signedIn && !resetting && profile?.pseudo_set === false;
+  const canPlay = signedIn && !resetting && !needsPseudo;
 
   // Invitation ouverte avant connexion : on la reprend une fois le joueur prêt.
   useEffect(() => {
@@ -74,6 +75,9 @@ function Navigator() {
           <Stack.Screen name="moderation/index" />
           <Stack.Screen name="moderation/album" />
           <Stack.Screen name="moderation/resultats/[id]" />
+        </Stack.Protected>
+        <Stack.Protected guard={resetting}>
+          <Stack.Screen name="nouveau-mot-de-passe" />
         </Stack.Protected>
         <Stack.Protected guard={needsPseudo}>
           <Stack.Screen name="pseudo" />
