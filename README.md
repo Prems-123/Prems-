@@ -27,7 +27,9 @@ Le même code pourra redonner des apps iOS et Android.
 3. **Supabase** → Authentication → Sign In / Providers → Google : activer, coller
    Client ID et Client Secret. Le secret ne va ni dans le code ni dans `.env.local`.
 4. Authentication → **URL Configuration** : *Site URL* = adresse du site ;
-   *Redirect URLs* = `http://localhost:8081` et `https://adresse-du-site`.
+   *Redirect URLs* = `http://localhost:8081/**` et `https://adresse-du-site/**`
+   (le `/**` autorise aussi le lien « mot de passe oublié », qui ramène sur
+   `/nouveau-mot-de-passe`).
 
 Le bouton n'apparaît que si Google est activé dans Supabase. À la première connexion
 Google, le joueur choisit son pseudo.
@@ -84,6 +86,6 @@ npm run seed         # données de démo (relançable)
 - Flèches d'évolution au classement (↑2 / ↓1), podium de la semaine, révélation animée du vendredi.
 - Badges, séries, bonus « seul contre tous ».
 - Calcul des points côté serveur (Edge Function) au lieu de l'app du modérateur.
-- Vraies pochettes (API Deezer/Spotify), mot de passe oublié, connexion Apple.
+- Vraies pochettes (API Deezer/Spotify), connexion Apple.
 - Apps iOS et Android.
 - Saisons, chat de ligue, collecte automatique des chiffres.
