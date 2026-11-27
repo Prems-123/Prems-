@@ -31,7 +31,8 @@ function Navigator() {
   }, [loaded]);
 
   const signedIn = !!session;
-  const resetting = signedIn && recovery;
+  // Toujours l'écran dédié : il gère aussi le lien expiré ou ouvert sur un autre appareil.
+  const resetting = recovery;
   const needsPseudo = signedIn && !resetting && profile?.pseudo_set === false;
   const canPlay = signedIn && !resetting && !needsPseudo;
 
@@ -82,7 +83,7 @@ function Navigator() {
         <Stack.Protected guard={needsPseudo}>
           <Stack.Screen name="pseudo" />
         </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!signedIn && !resetting}>
           <Stack.Screen name="connexion" />
         </Stack.Protected>
       </Stack>

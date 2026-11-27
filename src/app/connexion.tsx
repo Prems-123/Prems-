@@ -6,7 +6,8 @@ import { Button, Card, Field, Notice, T } from '../components/ui';
 import { PSEUDO_HELP, PSEUDO_RE } from '../lib/pseudo';
 import { useAuth } from '../lib/auth';
 import { initialAuthError, RECOVERY_PATH } from '../lib/startup';
-import { supabase } from '../lib/supabase';
+import { authMessage } from '../lib/authErrors';
+import { requestPasswordReset, supabase } from '../lib/supabase';
 import { useTheme } from '../theme/tokens';
 
 export default function Connexion() {
@@ -29,17 +30,13 @@ export default function Connexion() {
     }
     setBusy(true);
     if (mode === 'reset') {
-      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: Platform.OS === 'web' ? `${window.location.origin}${RECOVERY_PATH}` : undefined,
-      });
+      const { error: err } = await requestPasswordReset(email, RECOVERY_PATH);
       setBusy(false);
       if (err) {
-        setError(err.message.toLowerCase().includes('rate limit')
-          ? "Trop de demandes d'un coup. Réessaie dans quelques minutes."
-          : "L'e-mail n'a pas pu être envoyé. Réessaie dans quelques minutes.");
+        setError(authMessage(err));
         return;
       }
-      setInfo("Si un compte existe avec cette adresse, tu vas recevoir un e-mail avec un lien pour choisir un nouveau mot de passe. Pense à regarder dans les indésirables. Ouvre le lien sur cet appareil, dans ce navigateur.");
+      setInfo("Si un compte existe avec cette adresse, tu vas recevoir un e-mail avec un lien pour choisir un nouveau mot de passe. Pense à regarder dans les indésirables. Le lien est valable 1 heure.");
       return;
     }
     const { data, error: err } =
@@ -48,7 +45,7 @@ export default function Connexion() {
         : await supabase.auth.signUp({ email: email.trim(), password, options: { data: { pseudo }, emailRedirectTo: Platform.OS === 'web' ? window.location.origin : undefined } });
     setBusy(false);
     if (err) {
-      setError(err.message.includes('Invalid login') ? 'E-mail ou mot de passe incorrect.' : err.message);
+      setError(err.message.includes('Invalid login') ? 'E-mail ou mot de passe incorrect.' : authMessage(err));
       return;
     }
     if (mode === 'in') endRecovery();

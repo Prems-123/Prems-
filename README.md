@@ -37,6 +37,21 @@ Google, le joueur choisit son pseudo.
 **Avant toute ouverture au public : réactiver « Confirm email ».** Sinon quelqu'un peut
 créer un compte avec l'e-mail d'un autre, y compris celui d'un futur modérateur.
 
+## Mot de passe oublié
+
+Dans Supabase → Authentication :
+
+1. **URL Configuration** : *Site URL* = `https://adresse-du-site` ; *Redirect URLs* =
+   `http://localhost:8081/**` et `https://adresse-du-site/**`.
+2. **Emails → SMTP Settings** : brancher un expéditeur (Resend…). Sans lui, seuls les
+   membres du projet Supabase reçoivent les e-mails, avec une limite de quelques envois par heure.
+3. **Emails → Templates → Reset password** : remplacer le lien par celui-ci, pour qu'il
+   marche aussi sur un autre appareil que celui de la demande :
+
+```html
+<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Choisir un nouveau mot de passe</a>
+```
+
 ## Mettre en ligne
 
 `npm run build` produit le site dans `dist/`. `vercel.json` est prêt : importer le dépôt

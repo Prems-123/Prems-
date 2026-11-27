@@ -20,6 +20,7 @@ export const RECOVERY_PATH = '/nouveau-mot-de-passe';
 
 let oauthError: string | null = null;
 let recovery = false;
+let token: string | null = null;
 if (isWeb) {
   recovery = window.location.pathname.replace(/\/+$/, '') === RECOVERY_PATH;
   const m = window.location.pathname.match(/^\/rejoindre\/([^/]+)\/?$/);
@@ -27,7 +28,12 @@ if (isWeb) {
     try { store(decodeURIComponent(m[1])); } catch { /* code illisible : ignoré */ }
   }
   const params = new URLSearchParams(`${window.location.search.slice(1)}&${window.location.hash.slice(1)}`);
-  if (params.get('error')) {
+  // Lien du modèle d'e-mail Supabase avec token_hash : marche aussi sur un autre appareil.
+  if (params.get('type') === 'recovery') token = params.get('token_hash');
+  if (token) recovery = true;
+  if (params.get('error_code') === 'otp_expired') {
+    oauthError = 'Ce lien a expiré ou a déjà servi. Redemande un lien avec « Mot de passe oublié ? ».';
+  } else if (params.get('error')) {
     oauthError = recovery
       ? 'Ce lien a expiré ou a déjà servi. Redemande un lien avec « Mot de passe oublié ? ».'
       : params.get('error') === 'access_denied' ? 'Connexion Google annulée.' : "La connexion Google n'a pas abouti. Réessaie.";
@@ -36,6 +42,14 @@ if (isWeb) {
 
 /** Le site a été ouvert depuis un lien « mot de passe oublié ». */
 export const openedFromRecoveryLink = recovery;
+
+/** Jeton du lien « mot de passe oublié », vérifié seulement à l'enregistrement. */
+export const recoveryToken = token;
+
+/** Retire le jeton de la barre d'adresse et de l'historique. */
+export function cleanRecoveryUrl() {
+  if (isWeb && window.location.search) window.history.replaceState(window.history.state, '', RECOVERY_PATH);
+}
 
 /** Erreur renvoyée par Google/Supabase dans l'URL de retour. */
 export const initialAuthError = oauthError;

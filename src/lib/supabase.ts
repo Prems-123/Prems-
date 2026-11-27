@@ -22,6 +22,31 @@ export const supabase = createClient(url || 'http://localhost', key || 'missing'
   },
 });
 
+// Écouté dès la création du client : l'événement peut partir avant le premier rendu React.
+let recoverySeen = false;
+let recoveryListener: (() => void) | null = null;
+supabase.auth.onAuthStateChange((event) => {
+  if (event !== 'PASSWORD_RECOVERY') return;
+  recoverySeen = true;
+  recoveryListener?.();
+});
+/** Prévient quand Supabase a validé un lien « mot de passe oublié », même avant l'abonnement. */
+export function onRecovery(fn: () => void) {
+  recoveryListener = fn;
+  if (recoverySeen) fn();
+  return () => { recoveryListener = null; };
+}
+export function clearRecovery() {
+  recoverySeen = false;
+}
+
+/** Envoie l'e-mail « mot de passe oublié ». */
+export function requestPasswordReset(email: string, redirectPath: string) {
+  return supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: Platform.OS === 'web' ? `${window.location.origin}${redirectPath}` : undefined,
+  });
+}
+
 /** Google est-il activé dans Supabase (Authentication → Providers) ? */
 export async function googleEnabled(): Promise<boolean> {
   if (!isConfigured) return false;
