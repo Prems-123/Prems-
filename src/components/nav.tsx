@@ -1,6 +1,6 @@
 // Onglets partagés : barre du bas (mobile) et barre latérale (ordinateur).
-import { router, useFocusEffect, usePathname } from 'expo-router';
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { router, useFocusEffect, usePathname, useRootNavigationState, useRoute } from 'expo-router';
+import { Fragment, createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { SIDEBAR } from '../lib/layout';
@@ -29,17 +29,29 @@ function activeTab(path: string): string {
 // Un écran secondaire (bouton retour) déclare son titre pendant qu'il est
 // affiché ; la barre latérale l'affiche sous l'onglet actif.
 type SubPage = { id: number; title: string } | null;
-const SubPageCtx = createContext<{ sub: SubPage; set: (s: SubPage | ((prev: SubPage) => SubPage)) => void }>({ sub: null, set: () => {} });
+type Titles = Record<string, string>;
+const SubPageCtx = createContext<{
+  sub: SubPage; set: (s: SubPage | ((prev: SubPage) => SubPage)) => void;
+  titles: Titles; setTitles: (f: (prev: Titles) => Titles) => void;
+}>({ sub: null, set: () => {}, titles: {}, setTitles: () => {} });
 
 export function SubPageProvider({ children }: { children: ReactNode }) {
   const [sub, set] = useState<SubPage>(null);
-  return <SubPageCtx.Provider value={{ sub, set }}>{children}</SubPageCtx.Provider>;
+  const [titles, setTitles] = useState<Titles>({});
+  return <SubPageCtx.Provider value={{ sub, set, titles, setTitles }}>{children}</SubPageCtx.Provider>;
 }
 
 let nextId = 1;
 export function useSubPage(title: string | undefined) {
-  const { set } = useContext(SubPageCtx);
+  const { set, setTitles } = useContext(SubPageCtx);
   const id = useRef(nextId++).current;
+  const key = useRoute().key;
+  // Titre gardé tant que l'écran est dans l'historique : il sert au fil d'Ariane des pages suivantes.
+  useEffect(() => {
+    if (!title) return;
+    setTitles((t) => ({ ...t, [key]: title }));
+    return () => setTitles((t) => { const n = { ...t }; delete n[key]; return n; });
+  }, [key, title, setTitles]);
   useFocusEffect(
     useCallback(() => {
       if (!title) return;
@@ -47,6 +59,70 @@ export function useSubPage(title: string | undefined) {
       // Ne retire que sa propre entrée : l'écran suivant a pu déjà déclarer la sienne.
       return () => set((prev) => (prev?.id === id ? null : prev));
     }, [title, id, set]),
+  );
+}
+
+// ─── Fil d'Ariane ─────────────────────────────────────────────────────────
+type NavState = { key: string; index: number; routes: { key: string; name: string; state?: NavState }[] };
+
+/** Pile de navigation qui contient la route `key`, et sa position dedans. */
+function findStack(state: NavState | undefined, key: string): { routes: NavState['routes']; at: number } | null {
+  if (!state?.routes) return null;
+  const at = state.routes.findIndex((r) => r.key === key);
+  if (at >= 0) return { routes: state.routes, at };
+  for (const r of state.routes) {
+    const found = findStack(r.state, key);
+    if (found) return found;
+  }
+  return null;
+}
+
+type Crumb = { label: string; onPress: () => void };
+
+/** Pages précédentes jusqu'à l'onglet d'origine : « Ligues › Les amis › ». */
+export function Breadcrumb({ onBack, backLabel }: { onBack?: () => void; backLabel?: string }) {
+  const { c } = useTheme();
+  const { titles } = useContext(SubPageCtx);
+  const key = useRoute().key;
+  const root = useRootNavigationState() as unknown as NavState | undefined;
+  const path = usePathname();
+
+  let crumbs: Crumb[] = [];
+  if (onBack) {
+    // Sous-page interne à un onglet (ex. création de ligue).
+    crumbs = [{ label: backLabel ?? 'Retour', onPress: onBack }];
+  } else {
+    const stack = findStack(root, key);
+    if (stack) {
+      const { routes, at } = stack;
+      crumbs = routes.slice(0, at).map((r, j) => ({
+        label: r.name === '(tabs)'
+          ? TABS.find((t) => t.name === r.state?.routes[r.state.index]?.name)?.title ?? TABS.find((t) => t.name === activeTab(path))!.title
+          : titles[r.key] ?? '…',
+        onPress: () => router.dismiss(at - j),
+      }));
+      // Page ouverte directement par un lien : on rattache quand même son onglet.
+      if (routes[0]?.name !== '(tabs)') {
+        const tab = TABS.find((t) => t.name === activeTab(path))!;
+        crumbs.unshift({ label: tab.title, onPress: () => router.replace(tab.href) });
+      }
+    }
+  }
+  if (!crumbs.length) return null;
+
+  return (
+    <View role="navigation" aria-label="Fil d'Ariane" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 44, marginBottom: -8, columnGap: 6 }}>
+      {crumbs.map((cr, i) => (
+        <Fragment key={i}>
+          {i > 0 ? <T v="label" color={c.text3}>›</T> : null}
+          <Pressable onPress={cr.onPress} hitSlop={8} role="link" style={{ maxWidth: 220 }}>
+            {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+              <T v="label" color={c.accent} numberOfLines={1} style={{ fontSize: 16, opacity: pressed ? 0.6 : 1, textDecorationLine: hovered ? 'underline' : 'none' }}>{cr.label}</T>
+            )}
+          </Pressable>
+        </Fragment>
+      ))}
+    </View>
   );
 }
 

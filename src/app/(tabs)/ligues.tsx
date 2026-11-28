@@ -63,7 +63,7 @@ export default function Ligues() {
 
   if (mode !== 'none') {
     return (
-      <Screen narrow onBack={reset} kicker="Ligues" title={mode === 'create' ? 'Nouvelle ligue' : 'Rejoindre une ligue'}>
+      <Screen narrow onBack={reset} backLabel="Ligues" title={mode === 'create' ? 'Nouvelle ligue' : 'Rejoindre une ligue'}>
         <Card>
           {mode === 'create' ? (
             <View style={{ gap: 12 }}>

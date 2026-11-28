@@ -1,17 +1,15 @@
-import { router } from 'expo-router';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT, useLayout } from '../lib/layout';
 import { useTheme } from '../theme/tokens';
-import { Icon } from './icons';
-import { useSubPage } from './nav';
+import { Breadcrumb, useSubPage } from './nav';
 import { Row, T } from './ui';
 
 /** Écran standard : fond papier, marges 20, défilement, tirer pour rafraîchir. */
-export function Screen({ children, title, kicker, back, onBack, navTitle, right, onRefresh, refreshing = false, narrow }: {
+export function Screen({ children, title, kicker, back, onBack, backLabel, navTitle, right, onRefresh, refreshing = false, narrow }: {
   children: ReactNode; title?: string; kicker?: string; back?: boolean; right?: ReactNode;
-  /** Retour personnalisé (sinon : page précédente). */ onBack?: () => void;
+  /** Retour personnalisé (sinon : page précédente). */ onBack?: () => void; backLabel?: string;
   /** Nom de la sous-page dans le menu, si différent du titre. */ navTitle?: string;
   onRefresh?: () => void; refreshing?: boolean; narrow?: boolean;
 }) {
@@ -26,17 +24,7 @@ export function Screen({ children, title, kicker, back, onBack, navTitle, right,
         keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text3} /> : undefined}
       >
-        {hasBack && (
-          <Pressable onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Retour"
-            style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -6 }}>
-            {({ pressed }) => (
-              <>
-                <Icon name="retour" size={22} color={c.accent} stroke={2} />
-                <T v="label" color={c.accent} style={{ fontSize: 17, opacity: pressed ? 0.6 : 1 }}>Retour</T>
-              </>
-            )}
-          </Pressable>
-        )}
+        {hasBack ? <Breadcrumb onBack={onBack} backLabel={backLabel} /> : null}
         {title ? (
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <View style={{ flex: 1, gap: 2 }}>
