@@ -77,7 +77,7 @@ export default function AlbumScreen() {
   const avg = others.length ? Math.round(others.reduce((a, o) => a + o.total, 0) / others.length) : null;
 
   return (
-    <Screen back onRefresh={reload} refreshing={loading}>
+    <Screen back navTitle={album.title} onRefresh={reload} refreshing={loading}>
       <View style={{ flexDirection: columns === 2 ? 'row' : 'column', gap: columns === 2 ? 24 : 16, alignItems: columns === 2 ? 'flex-start' : 'stretch' }}>
       <View style={[{ alignItems: 'center', gap: 16 }, columns === 2 ? { width: 340 } : null]}>
         <View style={{ width: '100%', maxWidth: columns === 2 ? 340 : 280 }}>
@@ -108,7 +108,7 @@ export default function AlbumScreen() {
       {/* Saisie du prono */}
       {open && (
         <>
-          <SectionTitle right={<TextLink label="Comment le SNEP compte ?" onPress={() => router.push('/regles')} />}>Ton prono</SectionTitle>
+          <SectionTitle right={<TextLink label="Comment le SNEP compte ?" onPress={() => router.navigate('/regles')} />}>Ton prono</SectionTitle>
           <Card padding={16}>
             <View style={{ gap: 16 }}>
               {CHANNEL_SPECS.map((spec, i) => (
@@ -153,7 +153,7 @@ export default function AlbumScreen() {
                   <T v="small" color={c.text2}>
                     Physique {fmtInt(mine.physical)} · Téléchargement {fmtInt(mine.download)} · Streaming {fmtInt(mine.streaming)}
                   </T>
-                  <T v="small">Ton prono est verrouillé. Rendez-vous vendredi pour savoir si t'as le flair.</T>
+                  <T v="small">Ton prono est verrouillé. Rendez-vous vendredi.</T>
                 </>
               ) : (
                 <T>Tu n'as pas pronostiqué cet album à temps.</T>

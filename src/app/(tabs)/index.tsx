@@ -5,7 +5,7 @@ import { Screen } from '../../components/Screen';
 import { Card, Grid, Loading, Notice, SectionTitle, T } from '../../components/ui';
 import { listAlbums, myPredictions, scoresFor } from '../../lib/api';
 import { useUserId } from '../../lib/auth';
-import { isoWeek } from '../../lib/format';
+import { fmtWeekRange, isoWeek } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import { albumStatus, isOpen } from '../../lib/status';
 import { useTheme } from '../../theme/tokens';
@@ -30,7 +30,7 @@ export default function Sorties() {
   groups.done.reverse(); // plus récents d'abord
 
   return (
-    <Screen kicker={`Semaine ${isoWeek(new Date())}`} title="Sorties" onRefresh={reload} refreshing={loading && !!data}>
+    <Screen kicker={`Semaine ${isoWeek(new Date())} · ${fmtWeekRange(new Date())}`} title="Sorties" onRefresh={reload} refreshing={loading && !!data}>
       {error ? <Notice kind="error">{error}</Notice> : null}
       {!data && loading ? <Loading /> : null}
 

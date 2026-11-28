@@ -106,11 +106,10 @@ export default function Profil() {
       )}
 
       <SectionTitle>Compte</SectionTitle>
-      <Button kind="secondary" label="Règles du jeu et du SNEP" onPress={() => router.push('/regles')} />
       <Button kind="secondary" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />
       <Button kind="tertiary" label="Supprimer mon compte" onPress={confirmDelete} />
       <T v="small" style={{ textAlign: 'center' }}>
-        Prems · jeu gratuit entre amis, sans mise. Chiffres : SNEP. Artistes et pochettes de démo fictifs.
+        Prems · jeu gratuit entre amis, sans mise. Chiffres : SNEP.
       </T>
     </Screen>
   );

@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Sidebar } from '../components/nav';
+import { Sidebar, SubPageProvider } from '../components/nav';
 import { ToastProvider } from '../components/Screen';
 import { Notice, T } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
@@ -71,7 +71,6 @@ function Navigator() {
           <Stack.Screen name="album/[id]" />
           <Stack.Screen name="ligue/[id]" />
           <Stack.Screen name="comparer" />
-          <Stack.Screen name="regles" />
           <Stack.Screen name="rejoindre/[invitation]" />
           <Stack.Screen name="moderation/index" />
           <Stack.Screen name="moderation/album" />
@@ -97,7 +96,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <ToastProvider>
-          <Navigator />
+          <SubPageProvider>
+            <Navigator />
+          </SubPageProvider>
         </ToastProvider>
       </AuthProvider>
     </SafeAreaProvider>

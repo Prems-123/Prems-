@@ -52,7 +52,7 @@ export default function LigueScreen() {
 
       <Card padding={18} style={{ marginTop: 8 }}>
         <View style={{ gap: 14 }}>
-          <T v="h2">Ramène tes potes, qu'on voie qui a vraiment l'oreille.</T>
+          <T v="h2">Invite tes amis à rejoindre la ligue.</T>
           <Row gap={8}>
             <View style={{ flex: 1, height: 48, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
               <T style={{ fontFamily: font.medium, fontSize: 17, letterSpacing: 2, color: c.text }}>{league.code}</T>

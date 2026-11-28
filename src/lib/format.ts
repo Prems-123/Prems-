@@ -52,6 +52,16 @@ export function fmtDayTime(d: Date): string {
   return `${fmtDay(d)}, ${p.h}:${p.min}`;
 }
 
+/** Semaine du lundi au dimanche (heure de Paris) : "du 23 au 29 nov." ou "du 30 nov. au 6 déc.". */
+export function fmtWeekRange(d: Date): string {
+  const p = paris(d);
+  const mon = new Date(Date.UTC(p.y, p.m - 1, p.d - ((p.wd + 6) % 7), 12));
+  const sun = new Date(mon.getTime() + 6 * 86400000);
+  const a = { d: mon.getUTCDate(), m: MONTHS[mon.getUTCMonth()] };
+  const b = { d: sun.getUTCDate(), m: MONTHS[sun.getUTCMonth()] };
+  return a.m === b.m ? `du ${a.d} au ${b.d} ${b.m}` : `du ${a.d} ${a.m} au ${b.d} ${b.m}`;
+}
+
 /** Date SQL "2026-11-27" → Date à midi UTC (évite les décalages de fuseau). */
 export function fromSqlDate(s: string): Date {
   return new Date(`${s}T12:00:00Z`);

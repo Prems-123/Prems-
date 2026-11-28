@@ -1,53 +1,114 @@
 // Onglets partagés : barre du bas (mobile) et barre latérale (ordinateur).
-import { router, usePathname } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { router, useFocusEffect, usePathname } from 'expo-router';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { Modal, Pressable, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { SIDEBAR } from '../lib/layout';
+import { supabase } from '../lib/supabase';
 import { font, useTheme } from '../theme/tokens';
 import { Icon, type IconName } from './icons';
 import { Avatar, Row, T } from './ui';
 
-export const TABS: { name: string; href: '/' | '/pronos' | '/ligues' | '/profil'; title: string; icon: IconName }[] = [
+export const TABS: { name: string; href: '/' | '/pronos' | '/ligues' | '/regles' | '/profil'; title: string; icon: IconName }[] = [
   { name: 'index', href: '/', title: 'Sorties', icon: 'sorties' },
   { name: 'pronos', href: '/pronos', title: 'Mes pronos', icon: 'pronos' },
   { name: 'ligues', href: '/ligues', title: 'Ligues', icon: 'ligues' },
+  { name: 'regles', href: '/regles', title: 'Règles', icon: 'regles' },
   { name: 'profil', href: '/profil', title: 'Profil', icon: 'profil' },
 ];
 
 function activeTab(path: string): string {
-  if (path.startsWith('/ligue') || path.startsWith('/comparer')) return 'ligues';
+  if (path.startsWith('/ligue') || path.startsWith('/comparer') || path.startsWith('/rejoindre')) return 'ligues';
   if (path.startsWith('/pronos')) return 'pronos';
+  if (path.startsWith('/regles')) return 'regles';
   if (path.startsWith('/profil') || path.startsWith('/moderation')) return 'profil';
   return 'index';
+}
+
+// ─── Sous-page affichée dans le menu ──────────────────────────────────────
+// Un écran secondaire (bouton retour) déclare son titre pendant qu'il est
+// affiché ; la barre latérale l'affiche sous l'onglet actif.
+type SubPage = { id: number; title: string } | null;
+const SubPageCtx = createContext<{ sub: SubPage; set: (s: SubPage | ((prev: SubPage) => SubPage)) => void }>({ sub: null, set: () => {} });
+
+export function SubPageProvider({ children }: { children: ReactNode }) {
+  const [sub, set] = useState<SubPage>(null);
+  return <SubPageCtx.Provider value={{ sub, set }}>{children}</SubPageCtx.Provider>;
+}
+
+let nextId = 1;
+export function useSubPage(title: string | undefined) {
+  const { set } = useContext(SubPageCtx);
+  const id = useRef(nextId++).current;
+  useFocusEffect(
+    useCallback(() => {
+      if (!title) return;
+      set({ id, title });
+      // Ne retire que sa propre entrée : l'écran suivant a pu déjà déclarer la sienne.
+      return () => set((prev) => (prev?.id === id ? null : prev));
+    }, [title, id, set]),
+  );
 }
 
 export function Sidebar() {
   const { c } = useTheme();
   const { profile } = useAuth();
+  const { sub } = useContext(SubPageCtx);
   const active = activeTab(usePathname());
+  const [menu, setMenu] = useState(false);
   return (
     <View role="navigation" style={{ width: SIDEBAR, paddingHorizontal: 20, paddingVertical: 28, gap: 32, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>
       <T v="h1" style={{ fontSize: 28, lineHeight: 34 }}>Prems</T>
       <View style={{ gap: 2, flex: 1 }}>
         {TABS.map((t) => {
           const on = t.name === active;
+          const child = on && sub ? sub.title : null;
           return (
-            <Pressable key={t.name} role="link" aria-current={on ? 'page' : undefined} onPress={() => router.navigate(t.href)}>
-              {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
-                <Row gap={12} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on || pressed || hovered ? c.sand : 'transparent' }}>
-                  <Icon name={t.icon} size={20} color={on ? c.accent : c.text3} stroke={1.7} />
-                  <T v="label" color={on ? c.accent : c.text2} style={{ fontFamily: on ? font.semi : font.medium }}>{t.title}</T>
-                </Row>
-              )}
-            </Pressable>
+            <View key={t.name} style={{ gap: 2 }}>
+              <Pressable role="link" aria-current={on && !child ? 'page' : undefined} onPress={() => router.navigate(t.href)}>
+                {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+                  <Row gap={12} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: (on && !child) || pressed || hovered ? c.sand : 'transparent' }}>
+                    <Icon name={t.icon} size={20} color={on ? c.accent : c.text3} stroke={1.7} />
+                    <T v="label" color={on ? c.accent : c.text2} style={{ fontFamily: on ? font.semi : font.medium }}>{t.title}</T>
+                  </Row>
+                )}
+              </Pressable>
+              {child ? (
+                <View aria-current="page" style={{ minHeight: 36, marginLeft: 22, paddingLeft: 20, borderLeftWidth: 1.5, borderColor: c.accent, justifyContent: 'center' }}>
+                  <View style={{ backgroundColor: c.sand, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 }}>
+                    <T v="label" color={c.accent} numberOfLines={1} style={{ fontFamily: font.semi, fontSize: 14 }}>{child}</T>
+                  </View>
+                </View>
+              ) : null}
+            </View>
           );
         })}
       </View>
       {profile ? (
-        <Row gap={10}>
-          <Avatar pseudo={profile.pseudo} me size={32} />
-          <T v="label" numberOfLines={1} style={{ flex: 1 }}>{profile.pseudo}</T>
-        </Row>
+        <>
+          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Menu du compte" aria-haspopup="menu">
+            {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+              <Row gap={10} style={{ marginHorizontal: -8, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10, backgroundColor: pressed || hovered || menu ? c.sand : 'transparent' }}>
+                <Avatar pseudo={profile.pseudo} me size={32} />
+                <T v="label" numberOfLines={1} style={{ flex: 1 }}>{profile.pseudo}</T>
+                <Icon name="suivant" size={16} color={c.text3} />
+              </Row>
+            )}
+          </Pressable>
+          <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
+            <Pressable style={{ flex: 1 }} onPress={() => setMenu(false)} accessibilityLabel="Fermer le menu">
+              <View role="menu" style={{ position: 'absolute', left: 12, bottom: 76, width: SIDEBAR - 24, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 6, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
+                <Pressable role="menuitem" onPress={() => { setMenu(false); supabase.auth.signOut(); }}>
+                  {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+                    <View style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 8, backgroundColor: pressed || hovered ? c.sand : 'transparent' }}>
+                      <T v="label" color={c.error}>Se déconnecter</T>
+                    </View>
+                  )}
+                </Pressable>
+              </View>
+            </Pressable>
+          </Modal>
+        </>
       ) : null}
     </View>
   );

@@ -1,9 +1,9 @@
 // Règles du jeu et de comptabilisation du SNEP (texte dans src/content/regles.ts).
 import { Linking, View } from 'react-native';
-import { Screen } from '../components/Screen';
-import { Card, Divider, Notice, Row, T, TextLink } from '../components/ui';
-import { REGLES_RELUES, SECTIONS, type Block } from '../content/regles';
-import { useTheme } from '../theme/tokens';
+import { Screen } from '../../components/Screen';
+import { Card, Divider, Notice, Row, T, TextLink } from '../../components/ui';
+import { REGLES_RELUES, SECTIONS, type Block } from '../../content/regles';
+import { useTheme } from '../../theme/tokens';
 
 const SNEP_URL = 'https://snepmusique.com/top-radios/a-propos-des-tops/';
 
@@ -44,7 +44,7 @@ function BlockView({ b }: { b: Block }) {
 
 export default function Regles() {
   return (
-    <Screen back narrow kicker="Comment ça marche" title="Les règles">
+    <Screen narrow kicker="Comment ça marche" title="Les règles">
       {!REGLES_RELUES && (
         <Notice kind="warning">Brouillon en cours de relecture : ce texte peut encore changer.</Notice>
       )}

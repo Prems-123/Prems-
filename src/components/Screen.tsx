@@ -5,15 +5,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT, useLayout } from '../lib/layout';
 import { useTheme } from '../theme/tokens';
 import { Icon } from './icons';
+import { useSubPage } from './nav';
 import { Row, T } from './ui';
 
 /** Écran standard : fond papier, marges 20, défilement, tirer pour rafraîchir. */
-export function Screen({ children, title, kicker, back, right, onRefresh, refreshing = false, narrow }: {
+export function Screen({ children, title, kicker, back, onBack, navTitle, right, onRefresh, refreshing = false, narrow }: {
   children: ReactNode; title?: string; kicker?: string; back?: boolean; right?: ReactNode;
+  /** Retour personnalisé (sinon : page précédente). */ onBack?: () => void;
+  /** Nom de la sous-page dans le menu, si différent du titre. */ navTitle?: string;
   onRefresh?: () => void; refreshing?: boolean; narrow?: boolean;
 }) {
   const { c } = useTheme();
   const { wide } = useLayout();
+  const hasBack = back || !!onBack;
+  useSubPage(hasBack ? navTitle ?? title : undefined);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <ScrollView
@@ -21,8 +26,8 @@ export function Screen({ children, title, kicker, back, right, onRefresh, refres
         keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text3} /> : undefined}
       >
-        {back && (
-          <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Retour"
+        {hasBack && (
+          <Pressable onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} hitSlop={10} accessibilityRole="button" accessibilityLabel="Retour"
             style={{ alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -6 }}>
             {({ pressed }) => (
               <>

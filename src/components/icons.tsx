@@ -1,7 +1,7 @@
 // Icônes Face B : trait fin arrondi, grille 24.
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type IconName = 'sorties' | 'pronos' | 'ligues' | 'profil' | 'notifs' | 'verrou' | 'delai' | 'ajouter' | 'partager' | 'monte' | 'serie' | 'valide' | 'retour' | 'suivant';
+export type IconName = 'sorties' | 'pronos' | 'ligues' | 'profil' | 'notifs' | 'verrou' | 'delai' | 'ajouter' | 'partager' | 'monte' | 'serie' | 'valide' | 'retour' | 'suivant' | 'regles';
 
 export function Icon({ name, size = 24, color = '#1D1D1F', stroke = 1.7 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
   const p = { fill: 'none', stroke: color, strokeWidth: stroke, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -20,6 +20,7 @@ export function Icon({ name, size = 24, color = '#1D1D1F', stroke = 1.7 }: { nam
       {name === 'serie' && <Path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z" {...p} />}
       {name === 'valide' && <Path d="M5 12l5 5 9-10" {...p} />}
       {name === 'retour' && <Path d="M15 5l-7 7 7 7" {...p} />}
+      {name === 'regles' && <Path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z M12 6v13.5" {...p} />}
       {name === 'suivant' && <Path d="M9 5l7 7-7 7" {...p} />}
     </Svg>
   );
