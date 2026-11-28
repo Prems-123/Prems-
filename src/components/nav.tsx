@@ -27,7 +27,7 @@ export function Sidebar() {
   const active = activeTab(usePathname());
   return (
     <View role="navigation" style={{ width: SIDEBAR, paddingHorizontal: 20, paddingVertical: 28, gap: 32, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>
-      <T v="h1" style={{ fontSize: 28, lineHeight: 34 }}>Face B</T>
+      <T v="h1" style={{ fontSize: 28, lineHeight: 34 }}>Prems</T>
       <View style={{ gap: 2, flex: 1 }}>
         {TABS.map((t) => {
           const on = t.name === active;

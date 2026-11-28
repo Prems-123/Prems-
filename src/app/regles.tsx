@@ -49,7 +49,7 @@ export default function Regles() {
         <Notice kind="warning">Brouillon en cours de relecture : ce texte peut encore changer.</Notice>
       )}
       <T>
-        Face B se règle sur le Top Albums du SNEP, le classement officiel des ventes d'albums en France. Voici, en clair,
+        Prems se règle sur le Top Albums du SNEP, le classement officiel des ventes d'albums en France. Voici, en clair,
         ce qui entre dans le chiffre de la 1re semaine.
       </T>
       {SECTIONS.map((s) => (

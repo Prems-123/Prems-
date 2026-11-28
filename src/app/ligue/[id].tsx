@@ -63,7 +63,7 @@ export default function LigueScreen() {
             label="Partager le lien"
             icon={<Icon name="partager" size={18} color={c.onPrimary} />}
             onPress={async () => {
-              const r = await shareText(`Rejoins ma ligue « ${league.name} » sur Face B : ${link}`);
+              const r = await shareText(`Rejoins ma ligue « ${league.name} » sur Prems : ${link}`);
               if (r === 'copied') toast("Lien d'invitation copié.");
             }}
           />

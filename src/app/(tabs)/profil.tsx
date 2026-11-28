@@ -110,7 +110,7 @@ export default function Profil() {
       <Button kind="secondary" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />
       <Button kind="tertiary" label="Supprimer mon compte" onPress={confirmDelete} />
       <T v="small" style={{ textAlign: 'center' }}>
-        Face B · jeu gratuit entre amis, sans mise. Chiffres : SNEP. Artistes et pochettes de démo fictifs.
+        Prems · jeu gratuit entre amis, sans mise. Chiffres : SNEP. Artistes et pochettes de démo fictifs.
       </T>
     </Screen>
   );

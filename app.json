@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Face B",
+    "name": "Prems",
     "slug": "face-b",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,7 +22,7 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "Face B"
+      "name": "Prems"
     },
     "plugins": [
       "expo-router",

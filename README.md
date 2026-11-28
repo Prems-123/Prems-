@@ -1,4 +1,4 @@
-# Face B
+# Prems (anciennement Face B)
 
 Pronos entre potes sur les ventes de la 1re semaine des albums en France.
 Chaque joueur pronostique 3 chiffres (physique, téléchargement, streaming en

@@ -51,7 +51,7 @@ function Navigator() {
   if (!isConfigured) {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, padding: 24, justifyContent: 'center', gap: 16 }}>
-        <T v="display">Face B</T>
+        <T v="display">Prems</T>
         <Notice kind="warning">
           Supabase n'est pas configuré. Copie .env.example en .env.local, renseigne l'URL et la clé publishable
           de ton projet, puis relance « npx expo start --clear ».
@@ -65,7 +65,7 @@ function Navigator() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {canPlay && wide ? <Sidebar /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-      <Stack screenOptions={{ headerShown: false, title: 'Face B', contentStyle: { backgroundColor: c.bg } }}>
+      <Stack screenOptions={{ headerShown: false, title: 'Prems', contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Protected guard={canPlay}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="album/[id]" />
