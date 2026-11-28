@@ -17,7 +17,7 @@ export function Screen({ children, title, kicker, back, parents, onBack, backLab
   const { c } = useTheme();
   const { wide } = useLayout();
   const hasBack = back || !!onBack;
-  useSubPage(hasBack ? navTitle ?? title : undefined);
+  useSubPage(hasBack ? navTitle ?? title : undefined, onBack);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <ScrollView

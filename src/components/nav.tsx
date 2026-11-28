@@ -3,7 +3,7 @@ import { router, useFocusEffect, usePathname } from 'expo-router';
 import { Fragment, createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useAuth } from '../lib/auth';
-import { SIDEBAR } from '../lib/layout';
+import { SIDEBAR, useLayout } from '../lib/layout';
 import { supabase } from '../lib/supabase';
 import { font, useTheme } from '../theme/tokens';
 import { Icon, type IconName } from './icons';
@@ -28,7 +28,7 @@ function activeTab(path: string): string {
 // ─── Sous-page affichée dans le menu ──────────────────────────────────────
 // Un écran secondaire (bouton retour) déclare son titre pendant qu'il est
 // affiché ; la barre latérale l'affiche sous l'onglet actif.
-type SubPage = { id: number; title: string } | null;
+type SubPage = { id: number; title: string; onBack?: () => void } | null;
 const SubPageCtx = createContext<{ sub: SubPage; set: (s: SubPage | ((prev: SubPage) => SubPage)) => void }>({ sub: null, set: () => {} });
 
 export function SubPageProvider({ children }: { children: ReactNode }) {
@@ -37,16 +37,16 @@ export function SubPageProvider({ children }: { children: ReactNode }) {
 }
 
 let nextId = 1;
-export function useSubPage(title: string | undefined) {
+export function useSubPage(title: string | undefined, onBack?: () => void) {
   const { set } = useContext(SubPageCtx);
   const id = useRef(nextId++).current;
   useFocusEffect(
     useCallback(() => {
       if (!title) return;
-      set({ id, title });
+      set({ id, title, onBack });
       // Ne retire que sa propre entrée : l'écran suivant a pu déjà déclarer la sienne.
       return () => set((prev) => (prev?.id === id ? null : prev));
-    }, [title, id, set]),
+    }, [title, id, set, onBack]),
   );
 }
 
@@ -76,7 +76,9 @@ export function Breadcrumb({ parents = [], onBack, backLabel }: { parents?: Pare
         { label: tab.title, onPress: () => goToTab(tab.href) },
         ...parents.map((p) => ({ label: p.label, onPress: () => router.dismissTo(p.href as never) })),
       ];
-  if (!crumbs.length) return null;
+  // Un seul niveau sous l'onglet : la barre latérale suffit (sur mobile, on garde le retour).
+  const { wide } = useLayout();
+  if (!crumbs.length || (wide && crumbs.length < 2)) return null;
 
   return (
     <View role="navigation" aria-label="Fil d'Ariane" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 44, marginBottom: -8, columnGap: 6 }}>
@@ -109,7 +111,7 @@ export function Sidebar() {
           const child = on && sub ? sub.title : null;
           return (
             <View key={t.name} style={{ gap: 2 }}>
-              <Pressable role="link" aria-current={on && !child ? 'page' : undefined} onPress={() => goToTab(t.href)}>
+              <Pressable role="link" aria-current={on && !child ? 'page' : undefined} onPress={() => (on && sub?.onBack ? sub.onBack() : goToTab(t.href))}>
                 {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
                   <Row gap={12} style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: 10, backgroundColor: (on && !child) || pressed || hovered ? c.sand : 'transparent' }}>
                     <Icon name={t.icon} size={20} color={on ? c.accent : c.text3} stroke={1.7} />
