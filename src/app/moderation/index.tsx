@@ -36,7 +36,7 @@ export default function Moderation() {
             <Card key={a.id} padding={10}>
               <View style={{ gap: 10 }}>
                 <Row gap={12}>
-                  <Cover color={a.cover_color} size={44} />
+                  <Cover color={a.cover_color} url={a.cover_url} size={44} />
                   <View style={{ flex: 1 }}>
                     <T v="h3" numberOfLines={1}>{a.title}</T>
                     <T v="small" numberOfLines={1}>{a.artist} · {a.release_date ? fmtDay(fromSqlDate(a.release_date)) : 'date à venir'}</T>

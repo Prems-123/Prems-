@@ -48,6 +48,7 @@ export default function AlbumForm() {
   const [noDate, setNoDate] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [color, setColor] = useState(COLORS[0]);
+  const [coverUrl, setCoverUrl] = useState('');
   const [previous, setPrevious] = useState('');
   const [originalDate, setOriginalDate] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,7 +59,7 @@ export default function AlbumForm() {
     getAlbum(id).then((a) => {
       setArtist(a.artist); setTitle(a.title); setGenre(a.genre ?? '');
       setDateText(a.release_date ? toFr(a.release_date) : ''); setNoDate(!a.release_date);
-      setCancelled(a.cancelled); setColor(a.cover_color);
+      setCancelled(a.cancelled); setColor(a.cover_color); setCoverUrl(a.cover_url ?? '');
       setPrevious(a.previous_week1 != null ? String(a.previous_week1) : '');
       setOriginalDate(a.release_date); setLoaded(true);
     }).catch((e) => setErr(friendlyError(e)));
@@ -81,7 +82,7 @@ export default function AlbumForm() {
     try {
       await upsertAlbum({
         artist: artist.trim(), title: title.trim(), genre: genre.trim() || null, release_date: iso,
-        cancelled, cover_color: color, previous_week1: parseCount(previous),
+        cancelled, cover_color: color, cover_url: coverUrl.trim() || null, previous_week1: parseCount(previous),
       }, id);
       toast(id ? 'Album mis à jour.' : 'Album ajouté. Les pronos sont ouverts.');
       router.back();
@@ -128,8 +129,14 @@ export default function AlbumForm() {
 
           <Field label="1re semaine de l'album précédent (optionnel)" value={previous} onChangeText={setPrevious} keyboardType="number-pad" hint="Affiché comme repère dans la saisie du prono." />
 
+          <Row gap={12} style={{ alignItems: 'flex-start' }}>
+            <Cover color={color} url={coverUrl.trim() || null} size={64} />
+            <Field style={{ flex: 1 }} label="Pochette (optionnel)" value={coverUrl} onChangeText={setCoverUrl} placeholder="https://… ou /covers/…" autoCapitalize="none" autoCorrect={false}
+              error={coverUrl.trim() && !/^(\/|https:\/\/)/.test(coverUrl.trim()) ? 'Adresse https:// ou chemin /covers/…' : null} />
+          </Row>
+
           <View style={{ gap: 8 }}>
-            <T v="label" style={{ fontSize: 13 }}>Visuel provisoire</T>
+            <T v="label" style={{ fontSize: 13 }}>Couleur (sans pochette ou pendant le chargement)</T>
             <Row gap={8} style={{ flexWrap: 'wrap' }}>
               {COLORS.map((col) => (
                 <Pressable key={col} onPress={() => setColor(col)} accessibilityLabel={`Couleur ${col}`} accessibilityState={{ selected: col === color }}

@@ -12,6 +12,8 @@ export type Album = {
   locks_at: string | null;
   cancelled: boolean;
   cover_color: string;
+  /** Pochette : « /covers/… » (servie par le site) ou adresse https. */
+  cover_url: string | null;
   previous_week1: number | null;
 };
 
@@ -163,6 +165,7 @@ export type AlbumInput = {
   release_date: string | null;
   cancelled: boolean;
   cover_color: string;
+  cover_url: string | null;
   previous_week1: number | null;
 };
 

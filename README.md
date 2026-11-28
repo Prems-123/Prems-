@@ -11,8 +11,8 @@ Le même code pourra redonner des apps iOS et Android.
 
 ## Démarrer
 
-1. **Supabase** : SQL Editor → exécuter dans l'ordre `0001_schema.sql` puis
-   `0002_google_pseudo.sql` (dossier `supabase/migrations`).
+1. **Supabase** : SQL Editor → exécuter dans l'ordre `0001_schema.sql`,
+   `0002_google_pseudo.sql` puis `0003_cover_url.sql` (dossier `supabase/migrations`).
 2. **Variables** : `cp .env.example .env.local` puis remplir.
 3. `npm ci --legacy-peer-deps` puis `npm start` → http://localhost:8081
 4. **Démo** (option) : `npm run seed`, puis `npm run moderators`.

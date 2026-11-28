@@ -1,6 +1,6 @@
 // Pochette, étiquette d'état, compte à rebours, cartes album.
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import type { AlbumWithResult, Prediction, Score } from '../lib/api';
 import { countdown, fmtDay, fmtInt, fromSqlDate } from '../lib/format';
 import { useNow } from '../lib/hooks';
@@ -10,13 +10,15 @@ import { font, radius, useTheme } from '../theme/tokens';
 import { Icon } from './icons';
 import { Card, Num, Row, T, Tag } from './ui';
 
-/** Visuel provisoire : un aplat de la couleur choisie. Jamais de vraie pochette dans la V1. */
-export function Cover({ color, size, shadow }: { color: string; size: number | '100%'; shadow?: boolean }) {
+/** Pochette : l'image si l'album en a une, sinon un aplat de sa couleur (aussi visible pendant le chargement). */
+export function Cover({ color, url, size, shadow }: { color: string; url?: string | null; size: number | '100%'; shadow?: boolean }) {
   return (
     <View style={{
-      width: size, aspectRatio: 1, borderRadius: radius.cover, backgroundColor: color,
+      width: size, aspectRatio: 1, borderRadius: radius.cover, backgroundColor: color, overflow: 'hidden',
       boxShadow: shadow ? '0px 18px 40px rgba(22,21,20,0.18)' : undefined,
-    }} />
+    }}>
+      {url ? <Image source={{ uri: url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors /> : null}
+    </View>
   );
 }
 
@@ -67,7 +69,7 @@ export function AlbumRow({ album, pred, score }: { album: AlbumWithResult; pred?
       {({ pressed }) => (
         <Card dashed={dashed} padding={10} style={{ opacity: pressed ? 0.8 : 1 }}>
           <Row gap={12}>
-            <Cover color={album.cover_color} size={52} />
+            <Cover color={album.cover_color} url={album.cover_url} size={52} />
             <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
               <T v="h3" numberOfLines={1}>{album.title}</T>
               <T v="small" color={c.text2} numberOfLines={2}>{subtitle(album, status, pred, score)}</T>
@@ -95,7 +97,7 @@ export function AlbumOpenCard({ album, pred }: { album: AlbumWithResult; pred?: 
       {({ pressed }) => (
         <Card style={{ opacity: pressed ? 0.85 : 1 }}>
           <Row gap={14} style={{ alignItems: 'stretch' }}>
-            <Cover color={album.cover_color} size={96} />
+            <Cover color={album.cover_color} url={album.cover_url} size={96} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <T v="h3" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{album.title}</T>
               <T v="body" color={c.text3} numberOfLines={1}>{album.artist}</T>
