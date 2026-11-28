@@ -46,7 +46,7 @@ export default function LigueScreen() {
       {selected.size > 0 && (
         <Button
           label={`Comparer avec ${selected.size} joueur${selected.size > 1 ? 's' : ''}`}
-          onPress={() => router.push(`/comparer?ids=${[uid, ...selected].join(',')}`)}
+          onPress={() => router.push(`/comparer?ids=${[uid, ...selected].join(',')}&ligue=${id}`)}
         />
       )}
 

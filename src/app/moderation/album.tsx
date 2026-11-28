@@ -64,8 +64,8 @@ export default function AlbumForm() {
     }).catch((e) => setErr(friendlyError(e)));
   }, [id]);
 
-  if (!profile?.is_moderator) return <Screen narrow back title="Album"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
-  if (!loaded) return <Screen narrow back title="Album">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
+  if (!profile?.is_moderator) return <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} title="Album"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
+  if (!loaded) return <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} title="Album">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
 
   const iso = noDate ? null : parseFrDate(dateText);
   const dateInvalid = !noDate && dateText.length > 0 && !iso;
@@ -95,7 +95,7 @@ export default function AlbumForm() {
   const remove = () => confirm('Supprimer cet album ?', 'Les pronos, résultats et points liés seront effacés définitivement. Préfère « Sortie annulée » si l\'album a été annoncé.', 'Supprimer', async () => { try { await deleteAlbum(id!); router.back(); } catch (e) { toast(friendlyError(e), 'err'); } }, true);
 
   return (
-    <Screen narrow back kicker="Modération" title={id ? 'Modifier l\'album' : 'Nouvel album'}>
+    <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} kicker="Modération" title={id ? 'Modifier l\'album' : 'Nouvel album'}>
       <Card padding={16}>
         <View style={{ gap: 14 }}>
           <Field label="Artiste" value={artist} onChangeText={setArtist} placeholder="Nora Kessi" />

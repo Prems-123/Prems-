@@ -20,7 +20,7 @@ export default function Moderation() {
   const albums = [...(data ?? [])].reverse();
 
   return (
-    <Screen back kicker="Espace modérateur" title="Albums" onRefresh={reload} refreshing={loading && !!data}>
+    <Screen back navTitle="Modération" kicker="Espace modérateur" title="Albums" onRefresh={reload} refreshing={loading && !!data}>
       <Notice>
         Ajoute un album dès son annonce : les pronos s'ouvrent tout de suite si la date est connue, et ferment
         automatiquement la veille de la sortie à 23:59 (heure de Paris).

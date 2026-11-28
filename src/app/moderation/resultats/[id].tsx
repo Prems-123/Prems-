@@ -50,8 +50,8 @@ export default function Resultats() {
     }).catch((e) => setErr(friendlyError(e)));
   }, [id]);
 
-  if (!profile?.is_moderator) return <Screen narrow back title="Chiffres"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
-  if (!album) return <Screen narrow back title="Chiffres">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
+  if (!profile?.is_moderator) return <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} title="Chiffres"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
+  if (!album) return <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} title="Chiffres">{err ? <Notice kind="error">{err}</Notice> : <Loading />}</Screen>;
 
   const p = parseCount(physical), d = parseCount(download), s = parseCount(streaming), t = parseCount(total);
   const input: ResultInput | null =
@@ -81,7 +81,7 @@ export default function Resultats() {
   const clear = () => confirm('Retirer les chiffres ?', 'Les points de cet album seront supprimés et l\'album repassera « en attente ».', 'Retirer', async () => { try { await clearResult(album.id); router.back(); } catch (e) { toast(friendlyError(e), 'err'); } }, true);
 
   return (
-    <Screen narrow back kicker={`${album.artist} · ${album.title}`} title="Chiffres SNEP">
+    <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} kicker={`${album.artist} · ${album.title}`} title="Chiffres SNEP">
       <Notice>Saisis les chiffres de la 1re semaine, à l'unité. Le streaming est en équivalents ventes (pas en nombre de streams).</Notice>
       <Card padding={16}>
         <View style={{ gap: 14 }}>

@@ -3,23 +3,25 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Avatar, Card, Loading, Notice, Num, Row, SectionTitle, T } from '../components/ui';
-import { listAlbums, profiles, scoresFor } from '../lib/api';
+import { getLeague, listAlbums, profiles, scoresFor } from '../lib/api';
 import { useUserId } from '../lib/auth';
 import { fmtInt } from '../lib/format';
 import { useLoad } from '../lib/hooks';
 import { useTheme } from '../theme/tokens';
 
 export default function Comparer() {
-  const { ids: raw } = useLocalSearchParams<{ ids: string }>();
+  const { ids: raw, ligue } = useLocalSearchParams<{ ids: string; ligue?: string }>();
   const ids = (raw ?? '').split(',').filter(Boolean);
   const uid = useUserId();
   const { c } = useTheme();
   const { data, error } = useLoad(async () => {
-    const [people, scores, albums] = await Promise.all([profiles(ids), scoresFor(ids), listAlbums()]);
-    return { people, scores, albums };
-  }, [raw]);
+    const [people, scores, albums, league] = await Promise.all([profiles(ids), scoresFor(ids), listAlbums(), ligue ? getLeague(ligue).catch(() => null) : null]);
+    return { people, scores, albums, league };
+  }, [raw, ligue]);
+  // Le face-à-face se range sous la ligue d'où il est lancé.
+  const parents = ligue ? [{ label: data?.league?.name ?? 'Ligue', href: `/ligue/${ligue}` }] : [];
 
-  if (!data) return <Screen back title="Comparer">{error ? <Notice kind="error">{error}</Notice> : <Loading />}</Screen>;
+  if (!data) return <Screen back parents={parents} title="Comparer">{error ? <Notice kind="error">{error}</Notice> : <Loading />}</Screen>;
 
   // Ordre : moi d'abord, puis l'ordre demandé.
   const people = ids.map((id) => data.people.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p);
@@ -31,7 +33,7 @@ export default function Comparer() {
   const COL = 76;
 
   return (
-    <Screen back kicker="Comparaison" title="Face à face">
+    <Screen back parents={parents} kicker="Comparaison" title="Face à face">
       <Row gap={10} style={{ flexWrap: 'wrap' }}>
         {people.map((p, i) => (
           <Card key={p.id} bg={totals[i] === best ? c.sand : undefined} style={{ flexGrow: 1, flexBasis: '45%' }}>

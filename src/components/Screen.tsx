@@ -3,13 +3,14 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT, useLayout } from '../lib/layout';
 import { useTheme } from '../theme/tokens';
-import { Breadcrumb, useSubPage } from './nav';
+import { Breadcrumb, useSubPage, type Parent } from './nav';
 import { Row, T } from './ui';
 
 /** Écran standard : fond papier, marges 20, défilement, tirer pour rafraîchir. */
-export function Screen({ children, title, kicker, back, onBack, backLabel, navTitle, right, onRefresh, refreshing = false, narrow }: {
+export function Screen({ children, title, kicker, back, parents, onBack, backLabel, navTitle, right, onRefresh, refreshing = false, narrow }: {
   children: ReactNode; title?: string; kicker?: string; back?: boolean; right?: ReactNode;
-  /** Retour personnalisé (sinon : page précédente). */ onBack?: () => void; backLabel?: string;
+  /** Pages parentes entre l'onglet et cette page, pour le fil d'Ariane. */ parents?: Parent[];
+  /** Sous-page interne à un onglet : action du lien de retour. */ onBack?: () => void; backLabel?: string;
   /** Nom de la sous-page dans le menu, si différent du titre. */ navTitle?: string;
   onRefresh?: () => void; refreshing?: boolean; narrow?: boolean;
 }) {
@@ -24,7 +25,7 @@ export function Screen({ children, title, kicker, back, onBack, backLabel, navTi
         keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text3} /> : undefined}
       >
-        {hasBack ? <Breadcrumb onBack={onBack} backLabel={backLabel} /> : null}
+        {hasBack ? <Breadcrumb parents={parents} onBack={onBack} backLabel={backLabel} /> : null}
         {title ? (
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <View style={{ flex: 1, gap: 2 }}>
