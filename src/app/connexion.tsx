@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { GoogleButton } from '../components/GoogleButton';
+import { LogoMark } from '../components/Logo';
 import { Screen } from '../components/Screen';
 import { Button, Card, Field, Notice, T } from '../components/ui';
 import { PSEUDO_HELP, PSEUDO_RE } from '../lib/pseudo';
@@ -57,7 +58,10 @@ export default function Connexion() {
       <Screen narrow>
         <View style={{ gap: 10, marginTop: 24 }}>
           <T v="caption">Pronos entre amis</T>
-          <T v="display" style={{ fontSize: 48, lineHeight: 54, letterSpacing: -1.2 }}>Prems</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 0, marginLeft: -12 }}>
+            <LogoMark size={64} />
+            <T v="display" style={{ fontSize: 48, lineHeight: 54, letterSpacing: -1.2 }}>Prems</T>
+          </View>
           <T>Devine les ventes de la 1re semaine des albums. Le SNEP tranche le vendredi.</T>
         </View>
         <Card padding={18}>
