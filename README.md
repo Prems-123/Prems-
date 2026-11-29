@@ -57,6 +57,11 @@ Dans Supabase → Authentication :
 `npm run build` produit le site dans `dist/`. `vercel.json` est prêt : importer le dépôt
 dans Vercel et y mettre **uniquement** les deux variables `EXPO_PUBLIC_…`.
 
+Le site en production se déploie à chaque commit sur `main`. Sur un plan Vercel gratuit,
+un commit dont l'auteur n'est pas membre du projet Vercel (par ex. un merge de PR fait par
+un autre compte GitHub) est **bloqué** : redéployer `main` depuis Vercel (« Create
+Deployment ») ou pousser un commit du propriétaire du projet.
+
 ## Règles du jeu (dans le code)
 
 | Règle | Où |
