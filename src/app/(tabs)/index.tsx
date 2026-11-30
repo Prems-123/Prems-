@@ -54,7 +54,7 @@ export default function Sorties() {
   }
 
   return (
-    <Screen kicker={`Semaine ${isoWeek(new Date())} · ${fmtWeekRange(new Date())}`} title="Sorties" onRefresh={reload} refreshing={loading && !!data}>
+    <Screen title="Sorties" onRefresh={reload} refreshing={loading && !!data}>
       {error ? <Notice kind="error">{error}</Notice> : null}
       {!data && loading ? <Loading /> : null}
 
