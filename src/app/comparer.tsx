@@ -51,7 +51,7 @@ export default function Comparer() {
 
       <SectionTitle>Album par album</SectionTitle>
       {albums.length === 0 ? (
-        <Notice>Aucun album noté pour l'instant.</Notice>
+        <Notice>Aucun résultat publié pour l'instant.</Notice>
       ) : (
         <Card padding={0}>
           <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>

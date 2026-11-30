@@ -21,7 +21,8 @@ export function LeaderLine({ row, me, tied, selected, onPress }: {
         <Avatar pseudo={row.pseudo} me={me} size={32} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <T v="label" numberOfLines={1}>{row.pseudo}</T>
-          <T v="small" style={{ fontSize: 11 }}>{row.albums_scored} album{row.albums_scored > 1 ? 's' : ''} noté{row.albums_scored > 1 ? 's' : ''}</T>
+          {/* Albums dont les chiffres SNEP sont publiés (un prono en attente de résultat ne compte pas encore). */}
+          <T v="small" style={{ fontSize: 11 }}>{row.albums_scored === 0 ? 'Aucun résultat pour l\'instant' : `Points sur ${row.albums_scored} album${row.albums_scored > 1 ? 's' : ''}`}</T>
         </View>
         <Num size={15}>{fmtInt(row.points)}</Num>
       </Row>
