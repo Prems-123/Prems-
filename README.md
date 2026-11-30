@@ -12,7 +12,8 @@ Le même code pourra redonner des apps iOS et Android.
 ## Démarrer
 
 1. **Supabase** : SQL Editor → exécuter dans l'ordre `0001_schema.sql`,
-   `0002_google_pseudo.sql` puis `0003_cover_url.sql` (dossier `supabase/migrations`).
+   `0002_google_pseudo.sql`, `0003_cover_url.sql` puis `0004_league_notifications.sql`
+   (dossier `supabase/migrations`).
 2. **Variables** : `cp .env.example .env.local` puis remplir.
 3. `npm ci --legacy-peer-deps` puis `npm start` → http://localhost:8081
 4. **Démo** (option) : `npm run seed`, puis `npm run moderators`.
@@ -51,6 +52,19 @@ Dans Supabase → Authentication :
 ```html
 <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Choisir un nouveau mot de passe</a>
 ```
+
+## E-mails de ligue
+
+Quand un joueur fait son prono, les membres de ses ligues qui n'ont pas encore
+pronostiqué l'album reçoivent un e-mail (une fois par album, désactivable dans Profil).
+Envoi par Resend depuis la base (`0004_league_notifications.sql`). La clé API Resend
+se range dans le coffre de Supabase (SQL Editor) :
+
+```sql
+select vault.create_secret('re_xxxxxxxx', 'resend_api_key');
+```
+
+Expéditeur : `notifications@mail.prems.live` (domaine vérifié dans Resend).
 
 ## Mettre en ligne
 

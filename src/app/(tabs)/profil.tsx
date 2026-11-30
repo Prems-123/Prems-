@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Switch, View } from 'react-native';
 import { AlbumRow } from '../../components/album';
 import { Screen, useToast } from '../../components/Screen';
 import { Avatar, Button, Card, Grid, Loading, Notice, Num, Row, SectionTitle, T } from '../../components/ui';
-import { deleteMyAccount, friendlyError, listAlbums, myPredictions, resultToScoring, scoresFor } from '../../lib/api';
+import { deleteMyAccount, friendlyError, listAlbums, myPredictions, resultToScoring, scoresFor, setNotifyLeague } from '../../lib/api';
 import { useAuth, useUserId } from '../../lib/auth';
 import { fmtInt, fmtPct } from '../../lib/format';
 import { confirm } from '../../lib/dialogs';
@@ -17,8 +18,12 @@ const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aoû
 export default function Profil() {
   const { c } = useTheme();
   const uid = useUserId();
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const toast = useToast();
+  // Préférence e-mails : valeur du profil, ou celle que le joueur vient de choisir.
+  const [notifyOverride, setNotifyOverride] = useState<boolean | null>(null);
+  const [savingNotify, setSavingNotify] = useState(false);
+  const notify = notifyOverride ?? profile?.notify_league ?? true;
   const { data, error, loading, reload } = useLoad(async () => {
     const [albums, preds, scores] = await Promise.all([listAlbums(), myPredictions(uid), scoresFor([uid])]);
     return { albums, preds, scores };
@@ -104,6 +109,28 @@ export default function Profil() {
           </Grid>
         </>
       )}
+
+      <SectionTitle>Notifications</SectionTitle>
+      <Card padding={16}>
+        <Row gap={12}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <T v="label">E-mails de mes ligues</T>
+            <T v="small">Préviens-moi quand un membre de mes ligues fait son prono sur un album que je n'ai pas encore pronostiqué.</T>
+          </View>
+          <Switch
+            value={notify}
+            disabled={savingNotify || !profile}
+            onValueChange={async (v) => {
+              setNotifyOverride(v);
+              setSavingNotify(true);
+              try { await setNotifyLeague(profile!.id, v); await refreshProfile(); }
+              catch (e) { setNotifyOverride(!v); toast(friendlyError(e), 'err'); }
+              finally { setSavingNotify(false); }
+            }}
+            trackColor={{ true: c.primary }}
+          />
+        </Row>
+      </Card>
 
       <SectionTitle>Compte</SectionTitle>
       <Button kind="secondary" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />

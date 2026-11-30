@@ -40,7 +40,7 @@ export type Score = {
   breakdown: LineScore[];
 };
 
-export type Profile = { id: string; pseudo: string; is_moderator: boolean; created_at: string; pseudo_set?: boolean };
+export type Profile = { id: string; pseudo: string; is_moderator: boolean; created_at: string; pseudo_set?: boolean; notify_league?: boolean };
 export type League = { id: string; name: string; code: string; owner_id: string | null; created_at: string };
 export type LeaderRow = { user_id: string; pseudo: string; points: number; albums_scored: number; rank: number };
 
@@ -137,6 +137,11 @@ export async function joinLeague(code: string): Promise<string> {
 
 export async function leaveLeague(leagueId: string, userId: string): Promise<void> {
   check(await supabase.from('league_members').delete().eq('league_id', leagueId).eq('user_id', userId));
+}
+
+/** E-mail quand un membre de mes ligues fait son prono sur un album que je n'ai pas encore pronostiqué. */
+export async function setNotifyLeague(id: string, on: boolean): Promise<void> {
+  check(await supabase.from('profiles').update({ notify_league: on }).eq('id', id));
 }
 
 export async function profiles(ids: string[]): Promise<Profile[]> {
