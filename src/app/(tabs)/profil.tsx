@@ -61,7 +61,7 @@ export default function Profil() {
   return (
     <Screen title="Profil" onRefresh={reload} refreshing={loading && !!data}>
       {error ? <Notice kind="error">{error}</Notice> : null}
-      <Card padding={18}>
+      <Card padding={16}>
         <View style={{ gap: 16 }}>
           <Row gap={12}>
             <Avatar pseudo={profile?.pseudo ?? '?'} me size={56} />
@@ -97,7 +97,7 @@ export default function Profil() {
       {scoredAlbums.length > 0 && data && (
         <>
           <SectionTitle>Historique des points</SectionTitle>
-          <Grid gap={10}>
+          <Grid gap={12}>
             {scoredAlbums.map((a) => (
               <AlbumRow key={a.id} album={a} pred={data.preds.find((p) => p.album_id === a.id)} score={data.scores.find((s) => s.album_id === a.id)} />
             ))}

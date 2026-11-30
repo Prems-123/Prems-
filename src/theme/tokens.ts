@@ -31,7 +31,7 @@ export const light = {
 export type Palette = typeof light;
 
 export const dark: Palette = {
-  bg: '#000000',
+  bg: '#0E0F12', // presque noir, légèrement froid (le noir pur paraît dur)
   surface: '#1C1C1E',
   sand: '#2C2C2E',
   line: '#38383A',

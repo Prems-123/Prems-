@@ -84,7 +84,7 @@ export default function Resultats() {
     <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} kicker={`${album.artist} · ${album.title}`} title="Chiffres SNEP">
       <Notice>Saisis les chiffres de la 1re semaine, à l'unité. Le streaming est en équivalents ventes (pas en nombre de streams).</Notice>
       <Card padding={16}>
-        <View style={{ gap: 14 }}>
+        <View style={{ gap: 16 }}>
           <T v="label">Qu'est-ce qui a été publié ?</T>
           <View style={{ gap: 8 }}>
             {MODES.map((m) => (

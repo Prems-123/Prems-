@@ -50,8 +50,8 @@ export default function LigueScreen() {
         />
       )}
 
-      <Card padding={18} style={{ marginTop: 8 }}>
-        <View style={{ gap: 14 }}>
+      <Card padding={16} style={{ marginTop: 8 }}>
+        <View style={{ gap: 16 }}>
           <T v="h2">Invite tes amis à rejoindre la ligue.</T>
           <Row gap={8}>
             <View style={{ flex: 1, height: 48, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>

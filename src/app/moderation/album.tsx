@@ -98,7 +98,7 @@ export default function AlbumForm() {
   return (
     <Screen narrow back parents={[{ label: 'Modération', href: '/moderation' }]} kicker="Modération" title={id ? 'Modifier l\'album' : 'Nouvel album'}>
       <Card padding={16}>
-        <View style={{ gap: 14 }}>
+        <View style={{ gap: 16 }}>
           <Field label="Artiste" value={artist} onChangeText={setArtist} placeholder="Nora Kessi" />
           <Field label="Titre de l'album" value={title} onChangeText={setTitle} placeholder="Béton doux" />
           <Field label="Genre" value={genre} onChangeText={setGenre} placeholder="Rap" />
@@ -140,7 +140,7 @@ export default function AlbumForm() {
             <Row gap={8} style={{ flexWrap: 'wrap' }}>
               {COLORS.map((col) => (
                 <Pressable key={col} onPress={() => setColor(col)} accessibilityLabel={`Couleur ${col}`} accessibilityState={{ selected: col === color }}
-                  style={{ borderWidth: 1.5, borderColor: col === color ? c.text : 'transparent', borderRadius: 8, padding: 3 }}>
+                  style={{ borderWidth: 1.5, borderColor: col === color ? c.text : 'transparent', borderRadius: 8, padding: 4 }}>
                   <Cover color={col} size={40} />
                 </Pressable>
               ))}

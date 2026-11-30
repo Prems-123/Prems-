@@ -59,7 +59,8 @@ export function ResultCard({ album, pred, score }: { album: AlbumWithResult; pre
           )}
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Num size={40} color={c.success}>+{score?.points ?? 0}</Num>
+          {/* Vert seulement pour des points gagnés : 0 reste neutre. */}
+          <Num size={40} color={(score?.points ?? 0) > 0 ? c.success : c.text3}>+{score?.points ?? 0}</Num>
           <T v="caption">points</T>
         </View>
       </Row>

@@ -37,9 +37,9 @@ export default function MesPronos() {
       {!data && loading ? <Loading /> : null}
       {data && (
         <>
-          <Row gap={10}>
+          <Row gap={12}>
             <Card style={{ flex: 1 }}>
-              <Num size={36} color={todo.length ? c.accent : undefined}>{todo.length}</Num>
+              <Num size={36}>{todo.length}</Num>
               <T v="caption">pronos à faire</T>
             </Card>
             <Card style={{ flex: 1 }}>
@@ -51,19 +51,19 @@ export default function MesPronos() {
           {todo.length > 0 && (
             <>
               <SectionTitle right="Avant jeudi 23:59">À faire</SectionTitle>
-              <Grid gap={10}>{todo.map((a) => <AlbumRow key={a.id} album={a} />)}</Grid>
+              <Grid gap={12}>{todo.map((a) => <AlbumRow key={a.id} album={a} />)}</Grid>
             </>
           )}
           {pending.length > 0 && (
             <>
               <SectionTitle>En cours</SectionTitle>
-              <Grid gap={10}>{pending.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}</Grid>
+              <Grid gap={12}>{pending.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}</Grid>
             </>
           )}
           {scored.length > 0 && (
             <>
               <SectionTitle>Historique</SectionTitle>
-              <Grid gap={10}>{scored.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />)}</Grid>
+              <Grid gap={12}>{scored.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />)}</Grid>
             </>
           )}
           {!todo.length && !pending.length && !scored.length && (

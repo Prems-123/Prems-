@@ -28,13 +28,13 @@ export default function Moderation() {
       <Button label="Ajouter un album" onPress={() => router.push('/moderation/album')} />
       {error ? <Notice kind="error">{error}</Notice> : null}
       {!data && loading ? <Loading /> : null}
-      <Grid gap={10}>
+      <Grid gap={12}>
         {albums.map((a) => {
           const s = albumStatus(a, a.result, now);
           const canPublish = a.locks_at && new Date(a.locks_at).getTime() <= now && !a.cancelled;
           return (
-            <Card key={a.id} padding={10}>
-              <View style={{ gap: 10 }}>
+            <Card key={a.id} padding={12}>
+              <View style={{ gap: 12 }}>
                 <Row gap={12}>
                   <Cover color={a.cover_color} url={a.cover_url} size={44} />
                   <View style={{ flex: 1 }}>

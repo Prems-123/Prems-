@@ -12,12 +12,15 @@ import { Card, Num, Row, T, Tag } from './ui';
 
 /** Pochette : l'image si l'album en a une, sinon un aplat de sa couleur (aussi visible pendant le chargement). */
 export function Cover({ color, url, size, shadow }: { color: string; url?: string | null; size: number | '100%'; shadow?: boolean }) {
+  const { isDark } = useTheme();
   return (
     <View style={{
       width: size, aspectRatio: 1, borderRadius: radius.cover, backgroundColor: color, overflow: 'hidden',
       boxShadow: shadow ? '0px 18px 40px rgba(22,21,20,0.18)' : undefined,
     }}>
       {url ? <Image source={{ uri: url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors /> : null}
+      {/* Liseré intérieur à peine visible : une pochette de la couleur du fond garde sa forme. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.cover, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)' }} />
     </View>
   );
 }
@@ -67,7 +70,7 @@ export function AlbumRow({ album, pred, score }: { album: AlbumWithResult; pred?
   return (
     <Pressable onPress={() => router.push(`/album/${album.id}`)} accessibilityRole="button">
       {({ pressed }) => (
-        <Card dashed={dashed} padding={10} style={{ opacity: pressed ? 0.8 : 1 }}>
+        <Card dashed={dashed} padding={12} style={{ opacity: pressed ? 0.8 : 1 }}>
           <Row gap={12}>
             <Cover color={album.cover_color} url={album.cover_url} size={52} />
             <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
@@ -96,14 +99,14 @@ export function AlbumOpenCard({ album, pred }: { album: AlbumWithResult; pred?: 
     <Pressable onPress={() => router.push(`/album/${album.id}`)} accessibilityRole="button">
       {({ pressed }) => (
         <Card style={{ opacity: pressed ? 0.85 : 1 }}>
-          <Row gap={14} style={{ alignItems: 'stretch' }}>
+          <Row gap={16} style={{ alignItems: 'stretch' }}>
             <Cover color={album.cover_color} url={album.cover_url} size={96} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <T v="h3" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{album.title}</T>
               <T v="body" color={c.text3} numberOfLines={1}>{album.artist}</T>
               <T v="small" style={{ fontSize: 13 }}>{album.release_date ? fmtDay(fromSqlDate(album.release_date)) : ''}{album.genre ? ` · ${album.genre}` : ''}</T>
               <Row style={{ marginTop: 'auto', paddingTop: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                {album.locks_at ? <CountdownText target={album.locks_at} seconds={false} size={13} color={c.accent} /> : <StatusTag status={status} />}
+                {album.locks_at ? <CountdownText target={album.locks_at} seconds={false} size={13} color={c.text2} /> : <StatusTag status={status} />}
                 {pred ? (
                   <T v="small" color={c.text}>Ton prono · {fmtInt(sumSplit(pred))}</T>
                 ) : (

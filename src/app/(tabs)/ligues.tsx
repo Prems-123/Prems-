@@ -88,7 +88,7 @@ export default function Ligues() {
       {!data && loading ? <Loading /> : null}
 
       {data && data.length === 0 && (
-        <Card outline padding={28}>
+        <Card outline padding={32}>
           <View style={{ alignItems: 'center', gap: 12 }}>
             <Icon name="ligues" size={32} color={c.text3} stroke={1.2} />
             <T v="h2">Pas encore de ligue</T>
@@ -101,7 +101,7 @@ export default function Ligues() {
 
       {data && data.length > 0 && (
         <>
-          <Grid gap={14}>
+          <Grid gap={16}>
             {data.map((l) => (
               <Pressable key={l.id} onPress={() => router.push(`/ligue/${l.id}`)} accessibilityRole="button">
                 {({ pressed }) => (
@@ -119,7 +119,7 @@ export default function Ligues() {
             ))}
           </Grid>
           <SectionTitle>Plus de ligues</SectionTitle>
-          <Row gap={10}>
+          <Row gap={12}>
             <Button style={{ flex: 1 }} kind="secondary" label="Créer" onPress={() => setMode('create')} />
             <Button style={{ flex: 1 }} kind="secondary" label="Rejoindre" onPress={() => setMode('join')} />
           </Row>

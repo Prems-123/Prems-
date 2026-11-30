@@ -35,8 +35,8 @@ export default function Pseudo() {
         <T v="h1">Choisis ton pseudo</T>
         <T>C'est le nom que verront les membres de tes ligues.</T>
       </View>
-      <Card padding={18}>
-        <View style={{ gap: 14 }}>
+      <Card padding={16}>
+        <View style={{ gap: 16 }}>
           <Field label="Pseudo" value={pseudo} onChangeText={setPseudo} onSubmitEditing={save} autoCapitalize="none" autoCorrect={false} maxLength={20} placeholder="mehdi_k" error={error} hint={PSEUDO_HELP} autoFocus />
           <Button label="C'est parti" onPress={save} loading={busy} disabled={!pseudo} />
           <Button kind="tertiary" label="Se déconnecter" onPress={() => supabase.auth.signOut()} />

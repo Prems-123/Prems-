@@ -34,10 +34,10 @@ export default function Comparer() {
 
   return (
     <Screen back parents={parents} kicker="Comparaison" title="Face à face">
-      <Row gap={10} style={{ flexWrap: 'wrap' }}>
+      <Row gap={12} style={{ flexWrap: 'wrap' }}>
         {people.map((p, i) => (
           <Card key={p.id} bg={totals[i] === best ? c.sand : undefined} style={{ flexGrow: 1, flexBasis: '45%' }}>
-            <Row gap={10}>
+            <Row gap={12}>
               <Avatar pseudo={p.pseudo} me={p.id === uid} />
               <View style={{ flex: 1 }}>
                 <T v="label" numberOfLines={1}>{p.pseudo}</T>
@@ -57,9 +57,9 @@ export default function Comparer() {
           <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
             <View style={{ flexGrow: 1 }}>
               <Row gap={0} style={{ borderBottomWidth: 1, borderColor: c.line }}>
-                <View style={{ minWidth: 150, flexGrow: 1, padding: 10 }}><T v="caption">Album</T></View>
+                <View style={{ minWidth: 150, flexGrow: 1, padding: 12 }}><T v="caption">Album</T></View>
                 {people.map((p) => (
-                  <View key={p.id} style={{ width: COL, padding: 10, alignItems: 'flex-end' }}>
+                  <View key={p.id} style={{ width: COL, padding: 12, alignItems: 'flex-end' }}>
                     <T v="caption" numberOfLines={1} color={p.id === uid ? c.text : undefined}>{p.id === uid ? 'Toi' : p.pseudo}</T>
                   </View>
                 ))}
@@ -73,12 +73,12 @@ export default function Comparer() {
                 return (
                   <Pressable key={a.id} onPress={() => router.push(`/album/${a.id}`)}>
                     <Row gap={0} style={{ borderTopWidth: i ? 1 : 0, borderColor: c.line }}>
-                      <View style={{ minWidth: 150, flexGrow: 1, padding: 10 }}>
+                      <View style={{ minWidth: 150, flexGrow: 1, padding: 12 }}>
                         <T v="label" numberOfLines={1} style={{ fontSize: 13 }}>{a.title}</T>
                         <T v="small" numberOfLines={1} style={{ fontSize: 11 }}>{a.artist}</T>
                       </View>
                       {row.map((v, j) => (
-                        <View key={people[j].id} style={{ width: COL, padding: 10, alignItems: 'flex-end' }}>
+                        <View key={people[j].id} style={{ width: COL, padding: 12, alignItems: 'flex-end' }}>
                           <Num size={14} color={v === top && v !== null ? c.success : v === null ? c.text3 : undefined}>
                             {v === null ? '—' : fmtInt(v)}
                           </Num>

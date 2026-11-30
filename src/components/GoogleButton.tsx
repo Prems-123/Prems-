@@ -42,9 +42,9 @@ export function GoogleButton({ onError }: { onError: (msg: string) => void }) {
     }
   };
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 16 }}>
       <Button kind="secondary" label="Continuer avec Google" icon={<Logo />} onPress={go} loading={busy} />
-      <Row gap={10}>
+      <Row gap={12}>
         <View style={{ flex: 1, height: 1, backgroundColor: c.line }} />
         <T v="small">ou par e-mail</T>
         <View style={{ flex: 1, height: 1, backgroundColor: c.line }} />

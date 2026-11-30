@@ -50,7 +50,7 @@ export function Num({ size = 18, color, style, children }: {
 
 // ─── Cartes ───────────────────────────────────────────────────────────────
 /** Carte blanche sur papier, sans contour. `outline` : simple filet, fond transparent. */
-export function Card({ children, style, bg, radius: r = radius.card, outline, dashed, padding = 14 }: {
+export function Card({ children, style, bg, radius: r = radius.card, outline, dashed, padding = 16 }: {
   children: ReactNode; style?: StyleProp<ViewStyle>; bg?: string; radius?: number; outline?: boolean; dashed?: boolean; padding?: number;
 }) {
   const { c } = useTheme();
@@ -145,7 +145,7 @@ export function Tag({ label, color, dot, icon, style }: {
 }) {
   const { c } = useTheme();
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: c.sand, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: c.sand, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }, style]}>
       {dot ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: dot }} /> : null}
       {icon}
       <Text style={{ fontFamily: font.medium, fontSize: 12, color: color ?? c.text3 }}>{label}</Text>
@@ -158,7 +158,7 @@ export function Field({ label, error, hint, style, ...rest }: TextInputProps & {
   const { c } = useTheme();
   const [focus, setFocus] = useState(false);
   return (
-    <View style={[{ gap: 6 }, style as StyleProp<ViewStyle>]}>
+    <View style={[{ gap: 8 }, style as StyleProp<ViewStyle>]}>
       <T v="label" style={{ fontSize: 13 }}>{label}</T>
       <TextInput
         placeholderTextColor={c.text3}
@@ -166,7 +166,7 @@ export function Field({ label, error, hint, style, ...rest }: TextInputProps & {
         onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
         onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
         style={{
-          height: 48, borderWidth: 1, borderRadius: radius.field, paddingHorizontal: 14,
+          height: 48, borderWidth: 1, borderRadius: radius.field, paddingHorizontal: 16,
           fontFamily: font.body, fontSize: 16, color: c.text,
           borderColor: error ? c.error : focus ? c.primary : 'transparent',
           backgroundColor: c.sand,
@@ -206,7 +206,7 @@ export function Grid({ children, gap = 12 }: { children: ReactNode; gap?: number
 /** Titre de section, mention discrète à droite. */
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <Row style={{ justifyContent: 'space-between', alignItems: 'baseline', marginTop: 10, paddingHorizontal: 4, flexWrap: 'wrap' }}>
+    <Row style={{ justifyContent: 'space-between', alignItems: 'baseline', marginTop: 12, paddingHorizontal: 4, flexWrap: 'wrap' }}>
       <T v="h2">{children}</T>
       {typeof right === 'string' ? <T v="small">{right}</T> : right}
     </Row>
@@ -217,7 +217,7 @@ export function Notice({ kind = 'info', children }: { kind?: 'info' | 'warning' 
   const { c } = useTheme();
   const map = { info: [c.infoBg, c.info], warning: [c.warningBg, c.warning], error: [c.errorBg, c.error], success: [c.successBg, c.success] } as const;
   return (
-    <View style={{ backgroundColor: map[kind][0], borderRadius: radius.field, paddingHorizontal: 14, paddingVertical: 12 }}>
+    <View style={{ backgroundColor: map[kind][0], borderRadius: radius.field, paddingHorizontal: 16, paddingVertical: 12 }}>
       <T v="small" style={{ color: c.text, fontSize: 13, lineHeight: 19 }}>{children}</T>
     </View>
   );
@@ -225,5 +225,5 @@ export function Notice({ kind = 'info', children }: { kind?: 'info' | 'warning' 
 
 export function Loading() {
   const { c } = useTheme();
-  return <View style={{ padding: 40, alignItems: 'center' }}><ActivityIndicator color={c.text3} /></View>;
+  return <View style={{ padding: 48, alignItems: 'center' }}><ActivityIndicator color={c.text3} /></View>;
 }

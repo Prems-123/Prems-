@@ -85,13 +85,13 @@ export default function AlbumScreen() {
         </View>
         <View style={{ alignItems: 'center', gap: 2 }}>
           <T v="h1" style={{ textAlign: 'center', fontSize: 24, lineHeight: 30, letterSpacing: -0.4 }}>{album.title}</T>
-          <T v="body" color={c.accent} style={{ fontSize: 18, lineHeight: 24, textAlign: 'center' }}>{album.artist}</T>
+          <T v="body" color={c.text2} style={{ fontSize: 18, lineHeight: 24, textAlign: 'center' }}>{album.artist}</T>
           <T v="small" style={{ textAlign: 'center', marginTop: 2 }}>
             {[album.genre, album.release_date ? fmtDay(fromSqlDate(album.release_date)) : null].filter(Boolean).join(' · ')}
           </T>
         </View>
         {open && album.locks_at ? (
-          <Row gap={8} style={{ backgroundColor: c.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+          <Row gap={8} style={{ backgroundColor: c.surface, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 }}>
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
             <T v="small" color={c.text3}>Ferme dans</T>
             <CountdownText target={album.locks_at} size={13} seconds={false} />
@@ -122,7 +122,7 @@ export default function AlbumScreen() {
           <Card padding={16}>
             <T v="small" color={c.text3}>Total · équivalents ventes</T>
             <Num size={40}>{fmtInt(draftTotal)}</Num>
-            <View style={{ gap: 4, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
+            <View style={{ gap: 4, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderColor: c.line }}>
               {album.previous_week1 != null && (
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T v="small">Son album précédent, 1re semaine</T>
@@ -172,9 +172,9 @@ export default function AlbumScreen() {
       {status === 'published' && others.length > 1 && <SectionTitle>Tes ligues sur cet album</SectionTitle>}
 
       {!open && others.length > 1 && (
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: 8 }}>
           {others.map((o) => (
-            <Row key={o.user_id} gap={10} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: o.user_id === uid ? c.sand : c.surface }}>
+            <Row key={o.user_id} gap={12} style={{ paddingHorizontal: 12, paddingVertical: 12, borderRadius: 12, backgroundColor: o.user_id === uid ? c.sand : c.surface }}>
               <Avatar pseudo={o.pseudo} me={o.user_id === uid} size={32} />
               <View style={{ flex: 1 }}>
                 <T v="label">{o.pseudo}</T>

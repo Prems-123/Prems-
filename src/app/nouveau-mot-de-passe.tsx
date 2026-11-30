@@ -83,8 +83,8 @@ export default function NouveauMotDePasse() {
           <T v="h1">Lien inutilisable</T>
           <T>{rejected ? LINK_EXPIRED : initialAuthError ?? LINK_EXPIRED}</T>
         </View>
-        <Card padding={18}>
-          <View style={{ gap: 14 }}>
+        <Card padding={16}>
+          <View style={{ gap: 16 }}>
             <Field label="E-mail" value={email} onChangeText={(v) => { setEmail(v); setSent(false); }} onSubmitEditing={resend}
               autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
             {error ? <Notice kind="error">{error}</Notice> : null}
@@ -103,8 +103,8 @@ export default function NouveauMotDePasse() {
         <T v="h1">Nouveau mot de passe</T>
         <T>Choisis ton nouveau mot de passe. Tu l'utiliseras pour te connecter à partir de maintenant.</T>
       </View>
-      <Card padding={18}>
-        <View style={{ gap: 14 }}>
+      <Card padding={16}>
+        <View style={{ gap: 16 }}>
           <Field label="Nouveau mot de passe" value={password} onChangeText={setPassword} secureTextEntry
             autoComplete="new-password" textContentType="newPassword" hint="8 caractères minimum." autoFocus />
           <Field label="Confirme-le" value={confirm} onChangeText={setConfirm} secureTextEntry onSubmitEditing={save}

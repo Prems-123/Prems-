@@ -56,7 +56,7 @@ export default function Connexion() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen narrow>
-        <View style={{ gap: 10, marginTop: 24 }}>
+        <View style={{ gap: 12, marginTop: 24 }}>
           <T v="caption">Pronos entre amis</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 0, marginLeft: -12 }}>
             <LogoMark size={64} />
@@ -64,8 +64,8 @@ export default function Connexion() {
           </View>
           <T>Devine les ventes de la 1re semaine des albums. Le SNEP tranche le vendredi.</T>
         </View>
-        <Card padding={18}>
-          <View style={{ gap: 14 }}>
+        <Card padding={16}>
+          <View style={{ gap: 16 }}>
             <T v="h2">{mode === 'in' ? 'Connexion' : mode === 'up' ? 'Créer un compte' : 'Mot de passe oublié'}</T>
             {mode === 'reset' ? (
               <T v="small">Indique l'e-mail de ton compte : on t'envoie un lien pour choisir un nouveau mot de passe.</T>

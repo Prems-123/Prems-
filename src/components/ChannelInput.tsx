@@ -90,7 +90,7 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
 
   const pos = toPos(value ?? 0, spec);
   return (
-    <View style={{ gap: 10, opacity: disabled ? 0.6 : 1 }}>
+    <View style={{ gap: 12, opacity: disabled ? 0.6 : 1 }}>
       <Row style={{ justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <T v="label" style={{ fontSize: 16 }}>{spec.label}</T>

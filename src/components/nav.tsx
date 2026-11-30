@@ -82,7 +82,7 @@ export function Breadcrumb({ parents = [], onBack, backLabel }: { parents?: Pare
   if (!crumbs.length || (wide && crumbs.length < 2)) return null;
 
   return (
-    <View role="navigation" aria-label="Fil d'Ariane" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 44, marginBottom: -8, columnGap: 6 }}>
+    <View role="navigation" aria-label="Fil d'Ariane" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 44, marginBottom: -8, columnGap: 8 }}>
       {crumbs.map((cr, i) => (
         <Fragment key={i}>
           {i > 0 ? <T v="label" color={c.text3}>›</T> : null}
@@ -104,7 +104,7 @@ export function Sidebar() {
   const active = activeTab(usePathname());
   const [menu, setMenu] = useState(false);
   return (
-    <View role="navigation" style={{ width: SIDEBAR, paddingHorizontal: 20, paddingVertical: 28, gap: 32, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>
+    <View role="navigation" style={{ width: SIDEBAR, paddingHorizontal: 20, paddingVertical: 32, gap: 32, borderRightWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>
       <Row gap={0} style={{ marginLeft: -6 }}>
         <LogoMark size={36} />
         <T v="h1" style={{ fontSize: 28, lineHeight: 34 }}>Prems</T>
@@ -125,7 +125,7 @@ export function Sidebar() {
               </Pressable>
               {child ? (
                 <View aria-current="page" style={{ minHeight: 36, marginLeft: 22, paddingLeft: 20, borderLeftWidth: 1.5, borderColor: c.accent, justifyContent: 'center' }}>
-                  <View style={{ backgroundColor: c.sand, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 }}>
+                  <View style={{ backgroundColor: c.sand, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 }}>
                     <T v="label" color={c.accent} numberOfLines={1} style={{ fontFamily: font.semi, fontSize: 14 }}>{child}</T>
                   </View>
                 </View>
@@ -138,7 +138,7 @@ export function Sidebar() {
         <>
           <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Menu du compte" aria-haspopup="menu">
             {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
-              <Row gap={10} style={{ marginHorizontal: -8, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10, backgroundColor: pressed || hovered || menu ? c.sand : 'transparent' }}>
+              <Row gap={12} style={{ marginHorizontal: -8, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 10, backgroundColor: pressed || hovered || menu ? c.sand : 'transparent' }}>
                 <Avatar pseudo={profile.pseudo} me size={32} />
                 <T v="label" numberOfLines={1} style={{ flex: 1 }}>{profile.pseudo}</T>
                 <Icon name="suivant" size={16} color={c.text3} />
@@ -147,10 +147,10 @@ export function Sidebar() {
           </Pressable>
           <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
             <Pressable style={{ flex: 1 }} onPress={() => setMenu(false)} accessibilityLabel="Fermer le menu">
-              <View role="menu" style={{ position: 'absolute', left: 12, bottom: 76, width: SIDEBAR - 24, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 6, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
+              <View role="menu" style={{ position: 'absolute', left: 12, bottom: 76, width: SIDEBAR - 24, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.line, padding: 8, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }}>
                 <Pressable role="menuitem" onPress={() => { setMenu(false); supabase.auth.signOut(); }}>
                   {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
-                    <View style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 8, backgroundColor: pressed || hovered ? c.sand : 'transparent' }}>
+                    <View style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 8, backgroundColor: pressed || hovered ? c.sand : 'transparent' }}>
                       <T v="label" color={c.error}>Se déconnecter</T>
                     </View>
                   )}

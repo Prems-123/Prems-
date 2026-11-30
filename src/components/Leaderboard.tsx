@@ -12,7 +12,7 @@ export function LeaderLine({ row, me, tied, selected, onPress }: {
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'checkbox' : undefined} accessibilityState={{ checked: selected }}>
       <Row gap={12} style={{
-        paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12,
+        paddingHorizontal: 12, paddingVertical: 12, borderRadius: 12,
         backgroundColor: me ? c.sand : c.surface, borderWidth: 1, borderColor: selected ? c.text : 'transparent',
       }}>
         <T style={{ width: 34, textAlign: 'center', fontFamily: font.bold, fontSize: tied ? 15 : 17, color: row.rank <= 3 && row.points > 0 ? c.text : c.text3 }}>
@@ -35,7 +35,7 @@ export function Leaderboard({ rows, meId, selected, onToggle }: {
   const counts = new Map<number, number>();
   rows.forEach((r) => counts.set(r.rank, (counts.get(r.rank) ?? 0) + 1));
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       {rows.map((r) => (
         <LeaderLine
           key={r.user_id}

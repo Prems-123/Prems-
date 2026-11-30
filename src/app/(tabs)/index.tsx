@@ -40,14 +40,14 @@ export default function Sorties() {
 
       {data && (
         <>
-          <SectionTitle right="Ferme jeudi 23:59">À pronostiquer</SectionTitle>
+          <SectionTitle>À pronostiquer</SectionTitle>
           {groups.open.length ? (
             <Grid gap={12}>
               {groups.open.map((a) => <AlbumOpenCard key={a.id} album={a} pred={data.preds.get(a.id)} />)}
             </Grid>
           ) : (
-            <Card outline padding={28}>
-              <View style={{ alignItems: 'center', gap: 10 }}>
+            <Card outline padding={32}>
+              <View style={{ alignItems: 'center', gap: 12 }}>
                 <Icon name="sorties" size={32} color={c.text3} stroke={1.2} />
                 <T v="h2">Semaine calme</T>
                 <T style={{ textAlign: 'center' }}>Aucune sortie suivie n'est ouverte aux pronos pour l'instant.</T>
@@ -58,7 +58,7 @@ export default function Sorties() {
           {groups.locked.length > 0 && (
             <>
               <SectionTitle right="Chiffres à venir">Verrouillés</SectionTitle>
-              <Grid gap={10}>
+              <Grid gap={12}>
                 {groups.locked.map((a) => <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} />)}
               </Grid>
             </>
@@ -66,7 +66,7 @@ export default function Sorties() {
 
           {groups.done.length > 0 && (
             // Section secondaire : titre discret, 3 derniers résultats, le reste sur demande.
-            <View style={{ gap: 10, marginTop: 18 }}>
+            <View style={{ gap: 12, marginTop: 16 }}>
               <Row style={{ justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 }}>
                 <T v="caption">Derniers résultats</T>
                 {groups.done.length > RESULTS_PREVIEW ? (
@@ -75,7 +75,7 @@ export default function Sorties() {
                   <T v="small">Source SNEP</T>
                 )}
               </Row>
-              <Grid gap={10}>
+              <Grid gap={12}>
                 {(allResults ? groups.done : groups.done.slice(0, RESULTS_PREVIEW)).map((a) => (
                   <AlbumRow key={a.id} album={a} pred={data.preds.get(a.id)} score={data.scores.get(a.id)} />
                 ))}
