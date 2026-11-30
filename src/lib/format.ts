@@ -53,9 +53,14 @@ export function fmtDayTime(d: Date): string {
 }
 
 /** Semaine du lundi au dimanche (heure de Paris) : "du 23 au 29 nov." ou "du 30 nov. au 6 déc.". */
-export function fmtWeekRange(d: Date): string {
+/** Lundi (à midi UTC) de la semaine de `d`, à l'heure de Paris. */
+export function weekMonday(d: Date): Date {
   const p = paris(d);
-  const mon = new Date(Date.UTC(p.y, p.m - 1, p.d - ((p.wd + 6) % 7), 12));
+  return new Date(Date.UTC(p.y, p.m - 1, p.d - ((p.wd + 6) % 7), 12));
+}
+
+export function fmtWeekRange(d: Date): string {
+  const mon = weekMonday(d);
   const sun = new Date(mon.getTime() + 6 * 86400000);
   const a = { d: mon.getUTCDate(), m: MONTHS[mon.getUTCMonth()] };
   const b = { d: sun.getUTCDate(), m: MONTHS[sun.getUTCMonth()] };
