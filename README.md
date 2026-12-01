@@ -12,8 +12,8 @@ Le même code pourra redonner des apps iOS et Android.
 ## Démarrer
 
 1. **Supabase** : SQL Editor → exécuter dans l'ordre `0001_schema.sql`,
-   `0002_google_pseudo.sql`, `0003_cover_url.sql`, `0004_league_notifications.sql` puis
-   `0005_result_notifications.sql`
+   `0002_google_pseudo.sql`, `0003_cover_url.sql`, `0004_league_notifications.sql`,
+   `0005_result_notifications.sql` puis `0006_previous_album.sql`
    (dossier `supabase/migrations`).
 2. **Variables** : `cp .env.example .env.local` puis remplir.
 3. `npm ci --legacy-peer-deps` puis `npm start` → http://localhost:8081

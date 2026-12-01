@@ -114,7 +114,8 @@ export default function AlbumScreen() {
               {CHANNEL_SPECS.map((spec, i) => (
                 <View key={spec.key} style={{ gap: 16 }}>
                   {i > 0 ? <Divider /> : null}
-                  <ChannelInput spec={spec} value={draft[spec.key]} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))} />
+                  <ChannelInput spec={spec} value={draft[spec.key]} onChange={(v) => setDraft((d) => ({ ...d, [spec.key]: v }))}
+                    reference={{ physical: album.previous_physical, download: album.previous_download, streaming: album.previous_streaming }[spec.key]} />
                 </View>
               ))}
             </View>
@@ -124,9 +125,11 @@ export default function AlbumScreen() {
             <Num size={40}>{fmtInt(draftTotal)}</Num>
             <View style={{ gap: 4, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderColor: c.line }}>
               {album.previous_week1 != null && (
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <T v="small">Son album précédent, 1re semaine</T>
-                  <Num size={13}>{fmtInt(album.previous_week1)}</Num>
+                <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                  <T v="small" style={{ flex: 1 }}>
+                    Album précédent{album.previous_title ? ` (${album.previous_title})` : ''}, 1re semaine
+                  </T>
+                  <Num size={13} color={c.accent}>{fmtInt(album.previous_week1)}</Num>
                 </Row>
               )}
               <Row style={{ justifyContent: 'space-between' }}>
