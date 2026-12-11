@@ -12,7 +12,8 @@ Le même code pourra redonner des apps iOS et Android.
 ## Démarrer
 
 1. **Supabase** : SQL Editor → exécuter dans l'ordre `0001_schema.sql`,
-   `0002_google_pseudo.sql`, `0003_cover_url.sql` puis `0004_league_notifications.sql`
+   `0002_google_pseudo.sql`, `0003_cover_url.sql`, `0004_league_notifications.sql` puis
+   `0005_result_notifications.sql`
    (dossier `supabase/migrations`).
 2. **Variables** : `cp .env.example .env.local` puis remplir.
 3. `npm ci --legacy-peer-deps` puis `npm start` → http://localhost:8081
@@ -65,6 +66,14 @@ select vault.create_secret('re_xxxxxxxx', 'resend_api_key');
 ```
 
 Expéditeur : `notifications@mail.prems.live` (domaine vérifié dans Resend).
+
+## E-mails de résultats
+
+Quand le modérateur publie les chiffres d'un album, chaque joueur qui avait fait un prono
+reçoit un e-mail : chiffres réels, son prono, ses points et sa place
+(`0005_result_notifications.sql`, même clé Resend que ci-dessus). Une seule fois par
+album : corriger les chiffres ne renvoie pas d'e-mail. « Chiffres non publiés » n'envoie
+rien. Désactivable dans Profil.
 
 ## Mettre en ligne
 
