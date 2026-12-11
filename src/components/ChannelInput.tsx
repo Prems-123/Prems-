@@ -1,6 +1,8 @@
 // Saisie d'un canal du prono : champ exact à l'unité, boutons −/+ (appui long
-// = accélération) et curseur pour viser vite. Le composant ne connaît pas les
-// règles de points : il renvoie un entier.
+// = accélération) et curseur pour viser vite. Le curseur est linéaire : la
+// graduation est régulière d'un bout à l'autre de la jauge. Un repère optionnel
+// montre le chiffre de l'album précédent de l'artiste. Le composant ne connaît
+// pas les règles de points : il renvoie un entier.
 import { useEffect, useRef, useState } from 'react';
 import { Platform, TextInput, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 import { fmtInt, parseCount } from '../lib/format';
@@ -12,42 +14,40 @@ export type ChannelSpec = {
   key: Channel;
   label: string;
   hint: string;
-  scale: 'linear' | 'log';
-  min: number; // pour le log : plus petite valeur non nulle du curseur
-  max: number;
+  max: number; // bout de la jauge (on peut taper plus haut dans le champ)
   snap: number; // arrondi du curseur uniquement (le champ reste à l'unité)
   ticks: { value: number; label: string }[];
 };
 
+/** Graduations régulières : 0, 1/4, 1/2, 3/4 et le bout de la jauge. */
+function quarters(max: number, unit: (v: number) => string) {
+  return [0.25, 0.5, 0.75, 1].map((f) => ({ value: max * f, label: unit(max * f) }));
+}
+const k = (v: number) => `${v / 1000} k`;
+
 export const CHANNEL_SPECS: ChannelSpec[] = [
   {
     key: 'physical', label: 'Physique', hint: 'CD, vinyles, cassettes',
-    scale: 'log', min: 100, max: 100_000, snap: 10,
-    ticks: [{ value: 1000, label: '1 k' }, { value: 5000, label: '5 k' }, { value: 20000, label: '20 k' }],
+    max: 200_000, snap: 500, ticks: quarters(200_000, k),
   },
   {
     key: 'download', label: 'Téléchargement', hint: 'Rarement plus de 500',
-    scale: 'linear', min: 0, max: 2000, snap: 1,
-    ticks: [{ value: 100, label: '100' }, { value: 500, label: '500' }, { value: 1000, label: '1 000' }],
+    max: 2000, snap: 10, ticks: quarters(2000, (v) => (v >= 1000 ? `${(v / 1000).toLocaleString('fr-FR')} k` : String(v))),
   },
   {
     key: 'streaming', label: 'Streaming',
     hint: 'En équivalents ventes',
-    scale: 'log', min: 500, max: 300_000, snap: 100,
-    ticks: [{ value: 5000, label: '5 k' }, { value: 20000, label: '20 k' }, { value: 100000, label: '100 k' }],
+    max: 300_000, snap: 500, ticks: quarters(300_000, k),
   },
 ];
 
 function toPos(v: number, s: ChannelSpec): number {
-  if (s.scale === 'linear') return Math.min(1, Math.max(0, v / s.max));
-  if (v <= 0) return 0;
-  return Math.min(1, Math.max(0, Math.log(Math.max(v, s.min) / s.min) / Math.log(s.max / s.min)));
+  return Math.min(1, Math.max(0, v / s.max));
 }
 
 function fromPos(p: number, s: ChannelSpec): number {
-  if (p <= 0.01) return 0;
-  const raw = s.scale === 'linear' ? p * s.max : s.min * Math.pow(s.max / s.min, p);
-  return Math.round(raw / s.snap) * s.snap;
+  if (p <= 0.005) return 0;
+  return Math.round((p * s.max) / s.snap) * s.snap;
 }
 
 // Web : pas de sélection de texte pendant le glissement, défilement vertical conservé au doigt.
@@ -56,8 +56,10 @@ const WEB_SLIDER = { cursor: 'pointer', userSelect: 'none', touchAction: 'pan-y'
 /** Pas des boutons −/+ : à l'unité, puis plus gros quand on reste appuyé. */
 const BURST = [1, 1, 1, 5, 10, 10, 50, 100];
 
-export function ChannelInput({ spec, value, onChange, disabled }: {
+export function ChannelInput({ spec, value, onChange, disabled, reference }: {
   spec: ChannelSpec; value: number | null; onChange: (v: number | null) => void; disabled?: boolean;
+  /** Chiffre de l'album précédent sur ce canal, affiché comme repère. */
+  reference?: number | null;
 }) {
   const { c } = useTheme();
   const [text, setText] = useState(value == null ? '' : fmtInt(value));
@@ -116,6 +118,12 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
           </IconButton>
         </Row>
       </Row>
+      {reference != null ? (
+        <Row gap={6} style={{ marginBottom: -4 }}>
+          <View style={{ width: 2, height: 12, borderRadius: 1, backgroundColor: c.accent, opacity: 0.55 }} />
+          <T v="small" color={c.accent}>Album précédent : {fmtInt(reference)}</T>
+        </Row>
+      ) : null}
       {/* Curseur */}
       <View
         style={[{ height: 40, justifyContent: 'flex-start' }, Platform.OS === 'web' ? WEB_SLIDER : null]}
@@ -136,8 +144,13 @@ export function ChannelInput({ spec, value, onChange, disabled }: {
           <View style={{ height: '100%', width: `${pos * 100}%`, backgroundColor: c.primary }} />
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', top: 3, left: `${pos * 100}%`, marginLeft: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#FFFFFF', boxShadow: '0px 1px 4px rgba(0,0,0,0.25)' }} />
+        {reference != null ? (
+          <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: `${toPos(reference, spec) * 100}%`, marginLeft: -1, width: 2, height: 16, borderRadius: 1, backgroundColor: c.accent, opacity: 0.55 }} />
+        ) : null}
         {spec.ticks.map((t) => (
-          <View key={t.value} pointerEvents="none" style={{ position: 'absolute', top: 22, left: `${toPos(t.value, spec) * 100}%`, alignItems: 'center', width: 50, marginLeft: -25 }}>
+          <View key={t.value} pointerEvents="none" style={toPos(t.value, spec) >= 1
+            ? { position: 'absolute', top: 22, right: 0, alignItems: 'flex-end' }
+            : { position: 'absolute', top: 22, left: `${toPos(t.value, spec) * 100}%`, alignItems: 'center', width: 50, marginLeft: -25 }}>
             <T v="small" style={{ fontSize: 10 }}>{t.label}</T>
           </View>
         ))}

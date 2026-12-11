@@ -8,7 +8,7 @@ import { Button, Card, Field, Loading, Notice, Row, T } from '../../components/u
 import { deleteAlbum, friendlyError, getAlbum, upsertAlbum } from '../../lib/api';
 import { confirm } from '../../lib/dialogs';
 import { useAuth } from '../../lib/auth';
-import { fmtDay, fromSqlDate, parseCount } from '../../lib/format';
+import { fmtDay, fmtInt, fromSqlDate, parseCount } from '../../lib/format';
 import { useTheme } from '../../theme/tokens';
 
 const COLORS = ['#C96F2B', '#B8457A', '#2F7A5A', '#3F6FA8', '#C9B48A', '#6B4FA0', '#D4506B', '#4A8F7B', '#8C6A3F', '#5C7FB8'];
@@ -49,7 +49,12 @@ export default function AlbumForm() {
   const [cancelled, setCancelled] = useState(false);
   const [color, setColor] = useState(COLORS[0]);
   const [coverUrl, setCoverUrl] = useState('');
+  // Album précédent de l'artiste (repère pour les joueurs)
   const [previous, setPrevious] = useState('');
+  const [prevTitle, setPrevTitle] = useState('');
+  const [prevPhysical, setPrevPhysical] = useState('');
+  const [prevDownload, setPrevDownload] = useState('');
+  const [prevStreaming, setPrevStreaming] = useState('');
   const [originalDate, setOriginalDate] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -61,6 +66,10 @@ export default function AlbumForm() {
       setDateText(a.release_date ? toFr(a.release_date) : ''); setNoDate(!a.release_date);
       setCancelled(a.cancelled); setColor(a.cover_color); setCoverUrl(a.cover_url ?? '');
       setPrevious(a.previous_week1 != null ? String(a.previous_week1) : '');
+      setPrevTitle(a.previous_title ?? '');
+      setPrevPhysical(a.previous_physical != null ? String(a.previous_physical) : '');
+      setPrevDownload(a.previous_download != null ? String(a.previous_download) : '');
+      setPrevStreaming(a.previous_streaming != null ? String(a.previous_streaming) : '');
       setOriginalDate(a.release_date); setLoaded(true);
     }).catch((e) => setErr(friendlyError(e)));
   }, [id]);
@@ -75,6 +84,12 @@ export default function AlbumForm() {
   const lockPreview = iso ? `${fmtDay(new Date(fromSqlDate(iso).getTime() - 86_400_000))}, 23:59` : null;
   const dateChanged = !!id && originalDate !== iso;
 
+  // Total de l'album précédent : saisi, ou à défaut la somme des 3 canaux s'ils sont tous remplis.
+  const pp = parseCount(prevPhysical), pd = parseCount(prevDownload), ps = parseCount(prevStreaming);
+  const prevSum = pp != null && pd != null && ps != null ? pp + pd + ps : null;
+  const prevTotal = parseCount(previous) ?? prevSum;
+  const prevMismatch = prevSum != null && parseCount(previous) != null && parseCount(previous) !== prevSum;
+
   const save = async () => {
     setErr(null);
     if (!noDate && !iso) { setErr('Date de sortie invalide (JJ/MM/AAAA).'); return; }
@@ -82,7 +97,8 @@ export default function AlbumForm() {
     try {
       await upsertAlbum({
         artist: artist.trim(), title: title.trim(), genre: genre.trim() || null, release_date: iso,
-        cancelled, cover_color: color, cover_url: coverUrl.trim() || null, previous_week1: parseCount(previous),
+        cancelled, cover_color: color, cover_url: coverUrl.trim() || null, previous_week1: prevTotal, previous_title: prevTitle.trim() || null,
+        previous_physical: pp, previous_download: pd, previous_streaming: ps,
       }, id);
       toast(id ? 'Album mis à jour.' : 'Album ajouté. Les pronos sont ouverts.');
       router.back();
@@ -127,7 +143,22 @@ export default function AlbumForm() {
             </Notice>
           )}
 
-          <Field label="1re semaine de l'album précédent (optionnel)" value={previous} onChangeText={setPrevious} keyboardType="number-pad" hint="Affiché comme repère dans la saisie du prono." />
+          <View style={{ gap: 12, paddingTop: 4 }}>
+            <View>
+              <T v="label">Album précédent de l'artiste (optionnel)</T>
+              <T v="small">Ses ventes de 1re semaine, affichées aux joueurs comme repère : sous chaque jauge et à côté du total.</T>
+            </View>
+            <Field label="Titre de l'album précédent" value={prevTitle} onChangeText={setPrevTitle} placeholder="L'Étrange Histoire de Mr. Anderson" maxLength={120} />
+            <Row gap={10} style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <Field style={{ flexGrow: 1, flexBasis: 140 }} label="Physique" value={prevPhysical} onChangeText={setPrevPhysical} keyboardType="number-pad" />
+              <Field style={{ flexGrow: 1, flexBasis: 140 }} label="Téléchargement" value={prevDownload} onChangeText={setPrevDownload} keyboardType="number-pad" />
+              <Field style={{ flexGrow: 1, flexBasis: 140 }} label="Streaming (éq. ventes)" value={prevStreaming} onChangeText={setPrevStreaming} keyboardType="number-pad" />
+            </Row>
+            <Field label="Total 1re semaine" value={previous} onChangeText={setPrevious} keyboardType="number-pad"
+              placeholder={prevSum != null ? String(prevSum) : ''}
+              hint={prevSum != null && !previous.trim() ? `Calculé automatiquement : ${fmtInt(prevSum)}.` : 'Si seul le total est connu, remplis uniquement cette case.'} />
+            {prevMismatch && <Notice kind="warning">Le total saisi ne correspond pas à la somme des 3 canaux ({fmtInt(prevSum!)}). Vérifie les chiffres.</Notice>}
+          </View>
 
           <Row gap={12} style={{ alignItems: 'flex-start' }}>
             <Cover color={color} url={coverUrl.trim() || null} size={64} />

@@ -14,7 +14,12 @@ export type Album = {
   cover_color: string;
   /** Pochette : « /covers/… » (servie par le site) ou adresse https. */
   cover_url: string | null;
+  /** Album précédent de l'artiste, 1re semaine : total et détail (repère pour les joueurs). */
   previous_week1: number | null;
+  previous_title: string | null;
+  previous_physical: number | null;
+  previous_download: number | null;
+  previous_streaming: number | null;
 };
 
 export type ResultRow = {
@@ -176,7 +181,12 @@ export type AlbumInput = {
   cancelled: boolean;
   cover_color: string;
   cover_url: string | null;
+  /** Album précédent de l'artiste, 1re semaine : total et détail (repère pour les joueurs). */
   previous_week1: number | null;
+  previous_title: string | null;
+  previous_physical: number | null;
+  previous_download: number | null;
+  previous_streaming: number | null;
 };
 
 export async function upsertAlbum(input: AlbumInput, id?: string): Promise<string> {
