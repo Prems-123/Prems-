@@ -209,9 +209,16 @@ export async function publishResult(albumId: string, input: ResultInput, chartWe
         ? { mode: 'total', total: input.total, physical: null, download: null, streaming: null }
         : { mode: 'unpublished', total: null, physical: null, download: null, streaming: null };
   check(await supabase.from('results').upsert({ album_id: albumId, chart_week: chartWeek, published_at: new Date().toISOString(), ...row }));
+  if (input.mode === 'unpublished') {
+    check(await supabase.from('scores').delete().eq('album_id', albumId));
+    return 0;
+  }
+  return recomputeScores(albumId, input.mode === 'detail' ? input : { mode: 'total', total: input.total });
+}
+
+/** Recalcule les points de tous les pronos d'un album (efface puis réinsère). */
+async function recomputeScores(albumId: string, result: Result): Promise<number> {
   check(await supabase.from('scores').delete().eq('album_id', albumId));
-  if (input.mode === 'unpublished') return 0;
-  const result: Result = input.mode === 'detail' ? input : { mode: 'total', total: input.total };
   const preds = check(await supabase.from('predictions').select('*').eq('album_id', albumId)) as Prediction[];
   if (!preds.length) return 0;
   const scores = preds.map((p) => {
@@ -220,6 +227,22 @@ export async function publishResult(albumId: string, input: ResultInput, chartWe
   });
   check(await supabase.from('scores').insert(scores));
   return scores.length;
+}
+
+/**
+ * Recalcule les points de tous les albums déjà notés avec le barème actuel
+ * (après un changement de barème). Les chiffres saisis ne bougent pas et
+ * aucun e-mail de résultat n'est renvoyé. Renvoie le nombre d'albums recalculés.
+ */
+export async function recomputeAllScores(): Promise<number> {
+  let n = 0;
+  for (const a of await listAlbums()) {
+    const r = a.result ? resultToScoring(a.result) : null;
+    if (!r || a.cancelled) continue;
+    await recomputeScores(a.id, r);
+    n++;
+  }
+  return n;
 }
 
 export async function clearResult(albumId: string): Promise<void> {

@@ -140,8 +140,8 @@ export const SECTIONS: Section[] = [
     title: 'Et les points ?',
     source: 'FB',
     blocks: [
-      { kind: 'p', text: "Chaque album rapporte jusqu'à 1 000 points. Plus ton prono est proche du chiffre réel, plus il rapporte : se tromper du double ou de moitié coûte pareil." },
-      { kind: 'p', text: "Quand le détail par canal est publié, chaque canal est noté séparément (physique 35 %, téléchargement 20 %, streaming 45 % des points). Quand seul le total est connu, c'est ton total qui est comparé. Sans chiffre public, l'album ne rapporte rien." },
+      { kind: 'p', text: "Chaque album rapporte jusqu'à 1 000 points. Plus ton total est proche du chiffre réel, plus il rapporte : 10 % trop haut ou 10 % trop bas, c'est pareil." },
+      { kind: 'p', text: "Quand le détail par canal est publié : 800 points pour le total, 200 points pour la répartition (la part du physique, du téléchargement et du streaming dans ton total). Quand seul le total est connu, les 1 000 points se jouent sur le total. Sans chiffre public, l'album ne rapporte rien." },
     ],
   },
 ];

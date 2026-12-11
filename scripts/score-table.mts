@@ -1,23 +1,21 @@
-// Affiche la courbe de points pour régler k et le lissage : `npm run score:table`
-import { closeness, SCORING_CONFIG } from '../src/lib/scoring.ts';
+// Affiche la courbe de points pour régler le barème : `npm run score:table`
+import { scorePrediction, SCORING_CONFIG } from '../src/lib/scoring.ts';
 
-const { k, smoothing, maxPoints, weights } = SCORING_CONFIG;
+const { kTotal, kSplit, splitWeight, maxPoints } = SCORING_CONFIG;
+const totalMax = maxPoints * (1 - splitWeight);
+const real = { physical: 6000, download: 200, streaming: 18800 }; // 25 000
 const gaps = [0, 0.05, 0.1, 0.25, 0.5, 1];
-const cases = [
-  { label: 'Total (mode total)', key: 'total' as const, real: 25000, max: maxPoints },
-  { label: 'Streaming éq. ventes', key: 'streaming' as const, real: 18000, max: maxPoints * weights.streaming },
-  { label: 'Physique', key: 'physical' as const, real: 6000, max: maxPoints * weights.physical },
-  { label: 'Téléchargement', key: 'download' as const, real: 200, max: maxPoints * weights.download },
-];
 
-console.log(`k = ${k}, max = ${maxPoints}\n`);
-for (const c of cases) {
-  console.log(`${c.label} — réel ${c.real}, lissage ${smoothing[c.key]}, max ${Math.round(c.max)} pts`);
-  console.log('écart   | trop haut | trop bas');
-  for (const g of gaps) {
-    const up = Math.round(c.max * closeness(Math.round(c.real * (1 + g)), c.real, smoothing[c.key], k));
-    const down = Math.round(c.max * closeness(Math.round(c.real * (1 - g)), c.real, smoothing[c.key], k));
-    console.log(`${String(Math.round(g * 100)).padStart(4)} %  | ${String(up).padStart(9)} | ${String(down).padStart(8)}`);
-  }
-  console.log('');
+console.log(`k total = ${kTotal}, k répartition = ${kSplit}, max = ${maxPoints} (total ${totalMax}, répartition ${maxPoints - totalMax})\n`);
+console.log('Total — réel 25 000, bonne répartition');
+console.log('écart   | trop haut | trop bas');
+const at = (f: number) => scorePrediction({ physical: Math.round(real.physical * f), download: Math.round(real.download * f), streaming: Math.round(real.streaming * f) }, { mode: 'detail', ...real }).points;
+for (const g of gaps) console.log(`${String(Math.round(g * 100)).padStart(4)} %  | ${String(at(1 + g)).padStart(9)} | ${String(at(1 - g)).padStart(8)}`);
+
+console.log('\nRépartition — bon total (25 000), parts déplacées du streaming vers le physique');
+console.log('déplacé | points');
+for (const moved of [0, 0.05, 0.1, 0.2, 0.4]) {
+  const m = Math.round(25000 * moved);
+  const s = scorePrediction({ physical: real.physical + m, download: real.download, streaming: real.streaming - m }, { mode: 'detail', ...real });
+  console.log(`${String(Math.round(moved * 100)).padStart(4)} %  | ${String(s.points).padStart(6)}`);
 }

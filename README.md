@@ -98,17 +98,24 @@ Deployment ») ou pousser un commit du propriétaire du projet.
 
 ### Points
 
-`proximité = ((min(p, r) + c) / (max(p, r) + c))^k`, symétrique (×2 et ÷2 coûtent pareil).
+Chaque album rapporte au plus 1 000 points.
 
-- **Détail publié** : un score par canal, pondéré (physique 35 %, téléchargement 20 %,
-  streaming 45 %), total sur 1 000.
-- **Total seul publié** : la somme des 3 canaux du joueur est comparée au total, sur 1 000.
+- **Détail publié** : **800 points sur le total** (écart en %, symétrique : −10 % et +10 %
+  coûtent pareil) + **200 points sur la répartition** (part de chaque canal dans le total,
+  quel que soit le volume).
+- **Total seul publié** : 1 000 points sur le total.
 - **Rien de publié** : pas de points.
+
+`total = exp(−3 × |p − r| / (r + 100))` ; `répartition = exp(−4 × d)`, où `d` est la part
+du total mal placée entre les canaux (0 à 1).
+
+Après un changement de barème : Espace modérateur → **Recalculer tous les points**
+(aucun e-mail renvoyé).
 
 Réglages dans `SCORING_CONFIG`. Vérifier avec :
 
 ```bash
-npm test             # 11 tests
+npm test             # 12 tests
 npm run score:table  # tableau des points selon l'écart
 ```
 

@@ -1,21 +1,25 @@
 /**
- * Face B — calcul des points.
+ * Prems — calcul des points.
  *
  * Fonction pure, sans dépendance : elle ne connaît ni la base ni l'interface.
  * Tous les réglages sont dans SCORING_CONFIG, à ajuster ici puis à vérifier
  * avec `npm test` et `npm run score:table`.
  *
- * Principe (façon GeoGuessr) : plus le prono est proche du chiffre réel, plus
- * il rapporte. On compare par RAPPORT (symétrique : ×2 et ÷2 coûtent pareil),
- * avec un petit lissage c pour les canaux à petits chiffres :
+ * Chaque album rapporte au plus 1 000 points.
  *
- *   proximité = ((min(p, r) + c) / (max(p, r) + c)) ^ k      ∈ [0, 1]
+ *  - "detail" (les 3 canaux sont publiés) :
+ *      • 80 % sur le TOTAL : écart en pourcentage, symétrique (−10 % et +10 %
+ *        coûtent pareil) ;
+ *      • 20 % sur la RÉPARTITION : les parts de chaque canal dans le total
+ *        (ex. 38 % physique, 4 % téléchargement, 58 % streaming), quel que soit
+ *        le volume. Le volume est déjà jugé par le total.
+ *  - "total" (seul le total est publié) : 100 % sur le total.
  *
- * Deux modes, même maximum de points :
- *  - "detail" : le SNEP (ou le modérateur) a les 3 canaux → un score par canal,
- *    pondéré, puis additionné ;
- *  - "total"  : seul le total est publié → on compare la somme des 3 canaux
- *    du joueur au total publié, sans tenir compte de sa répartition.
+ *   proximité du total       = exp(−k_total × |prono − réel| / (réel + lissage))
+ *   proximité de répartition = exp(−k_split × d), d = ½ Σ |part prono − part réelle| ∈ [0, 1]
+ *
+ * La courbe exponentielle ne tombe jamais à 0 : même un prono très loin garde
+ * quelques points, et chaque point d'écart en moins rapporte.
  */
 
 export type Channel = 'physical' | 'download' | 'streaming';
@@ -32,23 +36,27 @@ export type Result =
 export type ScoringConfig = {
   /** Points maximum pour un album, quel que soit le mode. */
   maxPoints: number;
-  /** Raideur de la courbe : plus k est grand, plus un écart coûte cher. */
-  k: number;
-  /** Part de chaque canal dans maxPoints en mode "detail" (somme = 1). */
-  weights: Record<Channel, number>;
-  /** Lissage par canal (en unités) : évite la division par zéro et adoucit les petits chiffres. */
-  smoothing: Record<Channel | 'total', number>;
+  /** Part des points sur la répartition en mode "detail" (le reste va au total). */
+  splitWeight: number;
+  /** Raideur de la courbe du total : plus k est grand, plus un écart coûte cher. */
+  kTotal: number;
+  /** Raideur de la courbe de répartition. */
+  kSplit: number;
+  /** Lissage du total (en unités) : évite la division par zéro sur les tout petits chiffres. */
+  smoothing: number;
 };
 
 export const SCORING_CONFIG: ScoringConfig = {
   maxPoints: 1000,
-  k: 3,
-  weights: { physical: 0.35, download: 0.2, streaming: 0.45 },
-  smoothing: { physical: 50, download: 10, streaming: 100, total: 100 },
+  splitWeight: 0.2,
+  kTotal: 3,
+  kSplit: 4,
+  smoothing: 100,
 };
 
-export type LineScore = {
-  key: Channel | 'total';
+/** Ligne « total » : prono et réel en ventes. */
+export type TotalLine = {
+  key: 'total';
   guess: number;
   real: number;
   /** Écart relatif signé (0,1 = +10 %), null si le réel vaut 0. */
@@ -56,6 +64,19 @@ export type LineScore = {
   points: number;
   maxPoints: number;
 };
+
+/** Ligne « répartition » : parts de chaque canal (0–1), prono et réel. */
+export type SplitLine = {
+  key: 'split';
+  guess: ChannelSplit;
+  real: ChannelSplit;
+  /** Part du total mal placée (0 = répartition identique, 1 = rien en commun). */
+  distance: number;
+  points: number;
+  maxPoints: number;
+};
+
+export type LineScore = TotalLine | SplitLine;
 
 export type ScoreBreakdown = {
   mode: Result['mode'];
@@ -74,30 +95,42 @@ function assertCount(n: number, label: string): void {
   }
 }
 
-/** Proximité entre 0 et 1 (1 = pile). */
-export function closeness(guess: number, real: number, smoothing: number, k: number): number {
+/** Proximité du total entre 0 et 1 (1 = pile). Symétrique : même écart en ventes = même proximité. */
+export function totalCloseness(guess: number, real: number, cfg: ScoringConfig = SCORING_CONFIG): number {
   assertCount(guess, 'prono');
   assertCount(real, 'chiffre réel');
-  const lo = Math.min(guess, real) + smoothing;
-  const hi = Math.max(guess, real) + smoothing;
-  if (hi === 0) return 1; // 0 contre 0 sans lissage
-  return Math.pow(lo / hi, k);
+  const denom = real + cfg.smoothing;
+  if (denom === 0) return guess === 0 ? 1 : 0;
+  return Math.exp((-cfg.kTotal * Math.abs(guess - real)) / denom);
 }
 
-function line(
-  key: LineScore['key'],
-  guess: number,
-  real: number,
-  maxPoints: number,
-  cfg: ScoringConfig,
-): LineScore {
-  const c = closeness(guess, real, cfg.smoothing[key], cfg.k);
+/** Parts de chaque canal dans le total (0–1). Total nul → parts nulles. */
+export function shares(s: ChannelSplit): ChannelSplit {
+  const t = sumSplit(s);
+  return t === 0
+    ? { physical: 0, download: 0, streaming: 0 }
+    : { physical: s.physical / t, download: s.download / t, streaming: s.streaming / t };
+}
+
+/** Part du total mal placée entre deux répartitions (0–1). */
+export function splitDistance(guess: ChannelSplit, real: ChannelSplit): number {
+  for (const ch of CHANNELS) {
+    assertCount(guess[ch], 'prono');
+    assertCount(real[ch], 'chiffre réel');
+  }
+  if (sumSplit(guess) === 0 || sumSplit(real) === 0) return sumSplit(guess) === sumSplit(real) ? 0 : 1;
+  const g = shares(guess);
+  const r = shares(real);
+  return CHANNELS.reduce((a, ch) => a + Math.abs(g[ch] - r[ch]), 0) / 2;
+}
+
+function totalLine(guess: number, real: number, maxPoints: number, cfg: ScoringConfig): TotalLine {
   return {
-    key,
+    key: 'total',
     guess,
     real,
     gap: real === 0 ? null : (guess - real) / real,
-    points: Math.round(maxPoints * c),
+    points: Math.round(maxPoints * totalCloseness(guess, real, cfg)),
     maxPoints,
   };
 }
@@ -112,20 +145,34 @@ export function scorePrediction(
   cfg: ScoringConfig = SCORING_CONFIG,
 ): ScoreBreakdown {
   if (result.mode === 'detail') {
-    const lines = CHANNELS.map((ch) =>
-      prediction
-        ? line(ch, prediction[ch], result[ch], Math.round(cfg.maxPoints * cfg.weights[ch]), cfg)
-        : { key: ch, guess: 0, real: result[ch], gap: null, points: 0, maxPoints: Math.round(cfg.maxPoints * cfg.weights[ch]) },
-    );
-    return {
-      mode: 'detail',
-      points: lines.reduce((a, l) => a + l.points, 0),
-      maxPoints: lines.reduce((a, l) => a + l.maxPoints, 0),
-      lines,
+    const real: ChannelSplit = { physical: result.physical, download: result.download, streaming: result.streaming };
+    const splitMax = Math.round(cfg.maxPoints * cfg.splitWeight);
+    const totalMax = cfg.maxPoints - splitMax;
+    if (!prediction) {
+      return {
+        mode: 'detail',
+        points: 0,
+        maxPoints: cfg.maxPoints,
+        lines: [
+          { key: 'total', guess: 0, real: sumSplit(real), gap: null, points: 0, maxPoints: totalMax },
+          { key: 'split', guess: shares({ physical: 0, download: 0, streaming: 0 }), real: shares(real), distance: 1, points: 0, maxPoints: splitMax },
+        ],
+      };
+    }
+    const t = totalLine(sumSplit(prediction), sumSplit(real), totalMax, cfg);
+    const d = splitDistance(prediction, real);
+    const s: SplitLine = {
+      key: 'split',
+      guess: shares(prediction),
+      real: shares(real),
+      distance: d,
+      points: Math.round(splitMax * Math.exp(-cfg.kSplit * d)),
+      maxPoints: splitMax,
     };
+    return { mode: 'detail', points: t.points + s.points, maxPoints: cfg.maxPoints, lines: [t, s] };
   }
   const l = prediction
-    ? line('total', sumSplit(prediction), result.total, cfg.maxPoints, cfg)
+    ? totalLine(sumSplit(prediction), result.total, cfg.maxPoints, cfg)
     : { key: 'total' as const, guess: 0, real: result.total, gap: null, points: 0, maxPoints: cfg.maxPoints };
   return { mode: 'total', points: l.points, maxPoints: cfg.maxPoints, lines: [l] };
 }

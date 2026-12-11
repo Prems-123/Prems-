@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Cover, StatusTag } from '../../components/album';
-import { Screen } from '../../components/Screen';
+import { Screen, useToast } from '../../components/Screen';
 import { Button, Card, Grid, Loading, Notice, Row, T } from '../../components/ui';
-import { listAlbums } from '../../lib/api';
+import { friendlyError, listAlbums, recomputeAllScores } from '../../lib/api';
+import { confirm } from '../../lib/dialogs';
 import { useAuth } from '../../lib/auth';
 import { fmtDay, fromSqlDate } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
@@ -12,6 +14,19 @@ import { albumStatus } from '../../lib/status';
 export default function Moderation() {
   const { profile } = useAuth();
   const { data, error, loading, reload } = useLoad(() => listAlbums(), []);
+  const toast = useToast();
+  const [recomputing, setRecomputing] = useState(false);
+  const recompute = () => confirm(
+    'Recalculer tous les points ?',
+    'Les points de tous les albums déjà notés seront recalculés avec le barème actuel. Les chiffres saisis ne changent pas et aucun e-mail n\'est envoyé.',
+    'Recalculer',
+    async () => {
+      setRecomputing(true);
+      try { const n = await recomputeAllScores(); toast(`Points recalculés sur ${n} album${n > 1 ? 's' : ''}.`); reload(); }
+      catch (e) { toast(friendlyError(e), 'err'); }
+      finally { setRecomputing(false); }
+    },
+  );
 
   if (!profile?.is_moderator) {
     return <Screen back title="Modération"><Notice kind="error">Réservé aux modérateurs.</Notice></Screen>;
@@ -53,6 +68,7 @@ export default function Moderation() {
           );
         })}
       </Grid>
+      <Button kind="tertiary" label={recomputing ? 'Recalcul en cours…' : 'Recalculer tous les points'} disabled={recomputing} onPress={recompute} />
     </Screen>
   );
 }

@@ -22,6 +22,12 @@ create table if not exists public.result_notifications (
 );
 alter table public.result_notifications enable row level security; -- aucun accès depuis l'app
 
+-- Albums déjà notés avant ce fichier : considérés comme déjà prévenus, pour qu'un
+-- recalcul des points (« Recalculer tous les points ») n'envoie pas d'e-mail.
+insert into public.result_notifications (user_id, album_id)
+select user_id, album_id from public.scores
+on conflict do nothing;
+
 -- 1234567 → « 1 234 567 » (espaces insécables).
 create or replace function public.fmt_int(n integer) returns text
 language sql immutable set search_path = '' as $$
