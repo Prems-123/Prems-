@@ -41,6 +41,7 @@ export default function Moderation() {
         automatiquement la veille de la sortie à 23:59 (heure de Paris).
       </Notice>
       <Button label="Ajouter un album" onPress={() => router.push('/moderation/album')} />
+      <Button kind="secondary" label="Gérer les badges" onPress={() => router.push('/moderation/badges')} />
       {error ? <Notice kind="error">{error}</Notice> : null}
       {!data && loading ? <Loading /> : null}
       <Grid gap={12}>

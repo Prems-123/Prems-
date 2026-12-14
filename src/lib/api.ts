@@ -34,7 +34,7 @@ export type ResultRow = {
   published_at: string;
 };
 
-export type Prediction = ChannelSplit & { user_id: string; album_id: string; updated_at: string };
+export type Prediction = ChannelSplit & { user_id: string; album_id: string; updated_at: string; created_at?: string };
 
 export type Score = {
   user_id: string;
@@ -258,4 +258,50 @@ export async function recomputeAllScores(): Promise<number> {
 export async function clearResult(albumId: string): Promise<void> {
   check(await supabase.from('scores').delete().eq('album_id', albumId));
   check(await supabase.from('results').delete().eq('album_id', albumId));
+}
+
+// ─── Badges ───────────────────────────────────────────────────────────────
+export type Badge = {
+  id: string;
+  name: string;
+  description: string;
+  emoji: string;
+  /** Règle telle que stockée (voir src/lib/badges.ts, parseRule). */
+  rule: unknown;
+  shame: boolean;
+  active: boolean;
+  position: number;
+};
+export type BadgeInputRow = Omit<Badge, 'id'>;
+
+/** Badges visibles (les modérateurs voient aussi les désactivés). */
+export async function listBadges(): Promise<Badge[]> {
+  return check(await supabase.from('badges').select('id, name, description, emoji, rule, shame, active, position').order('position').order('created_at')) as Badge[];
+}
+
+export async function getBadge(id: string): Promise<Badge> {
+  return check(await supabase.from('badges').select('id, name, description, emoji, rule, shame, active, position').eq('id', id).single()) as Badge;
+}
+
+export async function upsertBadge(input: BadgeInputRow, id?: string): Promise<void> {
+  if (id) check(await supabase.from('badges').update({ ...input, updated_at: new Date().toISOString() }).eq('id', id));
+  else check(await supabase.from('badges').insert(input));
+}
+
+export async function deleteBadge(id: string): Promise<void> {
+  check(await supabase.from('badges').delete().eq('id', id));
+}
+
+/** Mes ligues avec leur créateur et la liste de leurs membres (pour les badges). */
+export async function myLeagueMembers(userId: string): Promise<{ id: string; owner_id: string | null; members: string[] }[]> {
+  const ids = (check(await supabase.from('league_members').select('league_id').eq('user_id', userId)) as { league_id: string }[]).map((r) => r.league_id);
+  if (!ids.length) return [];
+  const [leagues, members] = await Promise.all([
+    supabase.from('leagues').select('id, owner_id').in('id', ids),
+    supabase.from('league_members').select('league_id, user_id').in('league_id', ids),
+  ]);
+  const rows = check(members) as { league_id: string; user_id: string }[];
+  return (check(leagues) as { id: string; owner_id: string | null }[]).map((l) => ({
+    ...l, members: rows.filter((m) => m.league_id === l.id).map((m) => m.user_id),
+  }));
 }

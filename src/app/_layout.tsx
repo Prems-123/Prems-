@@ -75,6 +75,8 @@ function Navigator() {
           <Stack.Screen name="rejoindre/[invitation]" />
           <Stack.Screen name="moderation/index" />
           <Stack.Screen name="moderation/album" />
+          <Stack.Screen name="moderation/badges" />
+          <Stack.Screen name="moderation/badge" />
           <Stack.Screen name="moderation/resultats/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={resetting}>
