@@ -1,26 +1,33 @@
-// Carte résultat : prono vs chiffre SNEP, écart, points (total + répartition
-// par canal, ou total seul quand seul le total est publié).
-import { View } from 'react-native';
+// Carte résultat d'un album publié.
+// En haut, l'essentiel d'un coup d'œil : les points, ton prono face aux ventes
+// réelles (deux barres comparables) et l'écart. Le détail (points par critère,
+// chiffres canal par canal) est replié derrière « Voir le détail ».
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import type { AlbumWithResult, Prediction, Score } from '../lib/api';
 import { fmtInt, fmtPct, fmtSigned } from '../lib/format';
-import { CHANNELS, sumSplit, type ChannelSplit, type LineScore } from '../lib/scoring';
-import { useTheme } from '../theme/tokens';
+import { CHANNELS, sumSplit, type Channel, type LineScore } from '../lib/scoring';
+import { font, useTheme } from '../theme/tokens';
+import { Icon } from './icons';
 import { Card, Divider, Num, Row, T } from './ui';
 
 // Anciennes lignes canal par canal (points calculés avant le barème 80/20), tant
 // que l'album n'a pas été recalculé.
-type LegacyLine = { key: 'physical' | 'download' | 'streaming'; guess: number; real: number; gap: number | null; points: number; maxPoints: number };
+type LegacyLine = { key: Channel; guess: number; real: number; gap: number | null; points: number; maxPoints: number };
 type AnyLine = LineScore | LegacyLine;
 
-const LABEL: Record<AnyLine['key'], string> = {
+const CHANNEL_LABEL: Record<Channel, string> = { physical: 'Physique', download: 'Téléchargement', streaming: 'Streaming' };
+const LINE_LABEL: Record<AnyLine['key'], string> = {
+  total: 'Total des ventes',
+  split: 'Répartition par canal',
   physical: 'Physique',
   download: 'Téléchargement',
-  streaming: 'Streaming (éq. ventes)',
-  total: 'Total',
-  split: 'Répartition par canal',
+  streaming: 'Streaming',
 };
-const SHORT: Record<keyof ChannelSplit, string> = { physical: 'phys.', download: 'télé.', streaming: 'stream.' };
-const fmtShares = (s: ChannelSplit) => CHANNELS.map((ch) => `${SHORT[ch]} ${Math.round(s[ch] * 100)} %`).join(' · ');
+const LINE_HELP: Partial<Record<AnyLine['key'], string>> = {
+  total: 'Ton total comparé aux ventes réelles',
+  split: 'La part de chaque canal dans le total',
+};
 
 function verdict(gap: number | null): string {
   if (gap == null) return '';
@@ -31,77 +38,147 @@ function verdict(gap: number | null): string {
   return gap > 0 ? 'Tu rêvais un peu grand.' : "Tu l'as largement sous-estimé.";
 }
 
+/** Barre horizontale proportionnelle (0–1). */
+function Bar({ ratio, color, height = 10 }: { ratio: number; color: string; height?: number }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ height, borderRadius: height / 2, backgroundColor: c.sand, overflow: 'hidden' }}>
+      <View style={{ height: '100%', width: `${Math.max(0, Math.min(1, ratio)) * 100}%`, borderRadius: height / 2, backgroundColor: color }} />
+    </View>
+  );
+}
+
+/** Une ligne « libellé · chiffre » au-dessus de sa barre. */
+function Compare({ label, value, ratio, color }: { label: string; value: number; ratio: number; color: string }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <T v="small" color={color} style={{ fontFamily: font.semi }}>{label}</T>
+        <Num size={28}>{fmtInt(value)}</Num>
+      </Row>
+      <Bar ratio={ratio} color={color} />
+    </View>
+  );
+}
+
 export function ResultCard({ album, pred, score }: { album: AlbumWithResult; pred?: Prediction; score?: Score }) {
   const { c } = useTheme();
+  const [open, setOpen] = useState(false);
   const r = album.result!;
-  const realTotal = r.total ?? 0;
-  const myTotal = pred ? sumSplit(pred) : null;
-  const totalGap = myTotal != null && realTotal > 0 ? (myTotal - realTotal) / realTotal : null;
+  const real = r.total ?? 0;
+  const mine = pred ? sumSplit(pred) : null;
+  const gap = mine != null && real > 0 ? (mine - real) / real : null;
   const lines = (score?.breakdown ?? []) as AnyLine[];
+  const points = score?.points ?? 0;
+  const maxPoints = score?.max_points ?? 1000;
+  const scale = Math.max(real, mine ?? 0, 1);
+  const detailed = r.mode === 'detail' && r.physical != null && r.download != null && r.streaming != null;
+  const realSplit = detailed ? { physical: r.physical!, download: r.download!, streaming: r.streaming! } : null;
 
   return (
     <Card padding={0}>
-      <Row gap={0} style={{ alignItems: 'stretch' }}>
-        <View style={{ flex: 1, padding: 16, gap: 2 }}>
-          <T v="caption">Ton prono</T>
-          <Num size={30}>{myTotal != null ? fmtInt(myTotal) : '—'}</Num>
-        </View>
-        <View style={{ width: 1, backgroundColor: c.line }} />
-        <View style={{ flex: 1, padding: 16, gap: 2 }}>
-          <T v="caption">Chiffre SNEP</T>
-          <Num size={30}>{fmtInt(realTotal)}</Num>
-        </View>
-      </Row>
+      {/* Points */}
+      <View style={{ padding: 18, gap: 10 }}>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="small" color={c.text3}>Tes points sur cet album</T>
+            <Row gap={6} style={{ alignItems: 'baseline' }}>
+              <Num size={44} color={points > 0 ? c.success : c.text3}>{fmtInt(points)}</Num>
+              <T v="small" color={c.text3}>/ {fmtInt(maxPoints)}</T>
+            </Row>
+          </View>
+          {mine != null ? <T v="label" style={{ textAlign: 'right', maxWidth: '50%' }}>{verdict(gap)}</T> : null}
+        </Row>
+        <Bar ratio={points / maxPoints} color={points > 0 ? c.success : c.line} height={6} />
+      </View>
       <Divider />
 
-      <Row style={{ padding: 16, justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <T v="caption">Écart sur le total</T>
-          {myTotal != null ? (
-            <>
-              <Num size={16}>{fmtSigned(myTotal - realTotal)}{totalGap != null ? ` · ${fmtPct(totalGap, { signed: true })}` : ''}</Num>
-              <T v="small" color={c.text2}>{verdict(totalGap)}</T>
-            </>
-          ) : (
-            <T v="small" color={c.text2}>Pas de prono sur cet album.</T>
-          )}
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          {/* Vert seulement pour des points gagnés : 0 reste neutre. */}
-          <Num size={40} color={(score?.points ?? 0) > 0 ? c.success : c.text3}>+{score?.points ?? 0}</Num>
-          <T v="caption">points</T>
-        </View>
-      </Row>
-
-      <View style={{ borderTopWidth: 1, borderColor: c.line, marginHorizontal: 16, paddingVertical: 12, gap: 8 }}>
-        {r.mode === 'total' ? (
-          <T v="small" color={c.text2}>Noté sur le total · détail non publié</T>
-        ) : null}
-        {lines.map((l) => (
-          <Row key={l.key} style={{ justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}>
-              <T v="small" color={c.text}>{LABEL[l.key]}</T>
-              {l.key === 'split' ? (
-                <>
-                  <T v="small" style={{ fontSize: 11 }}>Toi : {fmtShares(l.guess)}</T>
-                  <T v="small" style={{ fontSize: 11 }}>SNEP : {fmtShares(l.real)}</T>
-                </>
-              ) : (
-                <T v="small" style={{ fontSize: 11 }}>
-                  {fmtInt(l.guess)} vs {fmtInt(l.real)}{l.gap != null ? ` · ${fmtPct(l.gap, { signed: true })}` : ''}
-                </T>
-              )}
-            </View>
-            <Num size={14}>+{l.points} <T v="small" style={{ fontSize: 11 }}>/ {l.maxPoints}</T></Num>
+      {/* Prono contre ventes réelles */}
+      <View style={{ padding: 18, gap: 16 }}>
+        {mine != null ? (
+          <Compare label="Ton prono" value={mine} ratio={mine / scale} color={c.primary} />
+        ) : (
+          <T v="small">Tu n'as pas pronostiqué cet album.</T>
+        )}
+        <Compare label="Ventes réelles" value={real} ratio={real / scale} color={c.text} />
+        {mine != null ? (
+          <Row style={{ backgroundColor: c.sand, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, justifyContent: 'space-between' }}>
+            <T v="small" color={c.text2}>Écart</T>
+            <T v="label" style={{ fontVariant: ['tabular-nums'] }}>
+              {fmtSigned(mine - real)} ventes{gap != null ? `  ·  ${fmtPct(gap, { signed: true, digits: 0 })}` : ''}
+            </T>
           </Row>
-        ))}
-        {!lines.length && r.mode === 'detail' && pred ? (
-          <T v="small">Points en cours de calcul.</T>
         ) : null}
-        <T v="small" style={{ fontSize: 11, marginTop: 4 }}>
-          {fmtInt(realTotal)} ventes, équivalents streaming inclus · {r.source}{r.chart_week ? `, ${r.chart_week}` : ''}
-        </T>
       </View>
+
+      {/* Détail replié */}
+      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        style={{ borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 18, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <T v="label" color={c.primary}>{open ? 'Masquer le détail' : 'Voir le détail'}</T>
+        <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}>
+          <Icon name="suivant" size={18} color={c.primary} stroke={2} />
+        </View>
+      </Pressable>
+
+      {open ? (
+        <View style={{ paddingHorizontal: 18, paddingBottom: 18, gap: 20 }}>
+          {/* Points par critère */}
+          {lines.length ? (
+            <View style={{ gap: 12 }}>
+              <T v="h3">Comment tes points sont calculés</T>
+              {lines.map((l) => (
+                <View key={l.key} style={{ gap: 6 }}>
+                  <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <View style={{ flex: 1 }}>
+                      <T v="label">{LINE_LABEL[l.key]}</T>
+                      {LINE_HELP[l.key] ? <T v="small">{LINE_HELP[l.key]}</T> : null}
+                    </View>
+                    <T v="label" style={{ fontVariant: ['tabular-nums'] }}>
+                      {fmtInt(l.points)} <T v="small" color={c.text3}>/ {fmtInt(l.maxPoints)}</T>
+                    </T>
+                  </Row>
+                  <Bar ratio={l.maxPoints ? l.points / l.maxPoints : 0} color={c.success} height={6} />
+                </View>
+              ))}
+            </View>
+          ) : mine != null ? (
+            <T v="small">Points en cours de calcul.</T>
+          ) : null}
+
+          {/* Canal par canal */}
+          {realSplit && pred ? (
+            <View style={{ gap: 8 }}>
+              <T v="h3">Canal par canal</T>
+              <Row style={{ paddingBottom: 4 }}>
+                <T v="small" style={{ flex: 1.3 }}> </T>
+                <T v="small" color={c.primary} style={{ flex: 1, textAlign: 'right', fontFamily: font.semi }}>Ton prono</T>
+                <T v="small" style={{ flex: 1, textAlign: 'right', fontFamily: font.semi, color: c.text }}>Réel</T>
+              </Row>
+              {CHANNELS.map((ch) => (
+                <View key={ch} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 8 }}>
+                  <Row style={{ alignItems: 'flex-start' }}>
+                    <T v="label" style={{ flex: 1.3 }}>{CHANNEL_LABEL[ch]}</T>
+                    <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                      <Num size={15}>{fmtInt(pred[ch])}</Num>
+                      <T v="small" style={{ fontSize: 11 }}>{mine ? fmtPct(pred[ch] / mine, { digits: 0 }) : '—'} du total</T>
+                    </View>
+                    <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                      <Num size={15}>{fmtInt(realSplit[ch])}</Num>
+                      <T v="small" style={{ fontSize: 11 }}>{real ? fmtPct(realSplit[ch] / real, { digits: 0 }) : '—'} du total</T>
+                    </View>
+                  </Row>
+                </View>
+              ))}
+            </View>
+          ) : r.mode === 'total' ? (
+            <T v="small">Seul le total des ventes a été publié : tu es noté uniquement sur le total.</T>
+          ) : null}
+
+          <T v="small" style={{ fontSize: 11 }}>
+            Ventes de 1re semaine, streaming converti en ventes inclus · source {r.source}{r.chart_week ? `, ${r.chart_week}` : ''}
+          </T>
+        </View>
+      ) : null}
     </Card>
   );
 }
