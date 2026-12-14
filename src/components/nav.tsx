@@ -10,10 +10,11 @@ import { Icon, type IconName } from './icons';
 import { LogoMark } from './Logo';
 import { Avatar, Row, T } from './ui';
 
-export const TABS: { name: string; href: '/' | '/pronos' | '/ligues' | '/faq' | '/profil'; title: string; icon: IconName }[] = [
+export const TABS: { name: string; href: '/' | '/pronos' | '/ligues' | '/badges' | '/faq' | '/profil'; title: string; icon: IconName }[] = [
   { name: 'index', href: '/', title: 'Sorties', icon: 'sorties' },
   { name: 'pronos', href: '/pronos', title: 'Mes pronos', icon: 'pronos' },
   { name: 'ligues', href: '/ligues', title: 'Ligues', icon: 'ligues' },
+  { name: 'badges', href: '/badges', title: 'Badges', icon: 'badge' },
   { name: 'faq', href: '/faq', title: 'FAQ', icon: 'regles' },
   { name: 'profil', href: '/profil', title: 'Profil', icon: 'profil' },
 ];
@@ -21,6 +22,7 @@ export const TABS: { name: string; href: '/' | '/pronos' | '/ligues' | '/faq' | 
 function activeTab(path: string): string {
   if (path.startsWith('/ligue') || path.startsWith('/comparer') || path.startsWith('/rejoindre')) return 'ligues';
   if (path.startsWith('/pronos')) return 'pronos';
+  if (path.startsWith('/badges')) return 'badges';
   if (path.startsWith('/faq') || path.startsWith('/regles')) return 'faq';
   if (path.startsWith('/profil') || path.startsWith('/moderation')) return 'profil';
   return 'index';
