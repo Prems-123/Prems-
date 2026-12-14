@@ -94,7 +94,7 @@ Deployment ») ou pousser un commit du propriétaire du projet.
 | Seul le modérateur ajoute des albums et saisit les chiffres | `is_moderator()` + RLS |
 | Calcul des points | `src/lib/scoring.ts` (fonction pure, testée) |
 | Statuts affichés | `src/lib/status.ts` |
-| Texte de la page « Règles » (comptage SNEP) | `src/content/regles.ts` |
+| Questions de la page FAQ (dont le comptage SNEP) | `src/content/faq.ts` |
 
 ### Points
 

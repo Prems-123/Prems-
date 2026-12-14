@@ -71,6 +71,7 @@ function Navigator() {
           <Stack.Screen name="album/[id]" />
           <Stack.Screen name="ligue/[id]" />
           <Stack.Screen name="comparer" />
+          <Stack.Screen name="regles" />
           <Stack.Screen name="rejoindre/[invitation]" />
           <Stack.Screen name="moderation/index" />
           <Stack.Screen name="moderation/album" />

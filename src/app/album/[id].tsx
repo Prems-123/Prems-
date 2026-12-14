@@ -108,7 +108,7 @@ export default function AlbumScreen() {
       {/* Saisie du prono */}
       {open && (
         <>
-          <SectionTitle right={<TextLink label="Comment le SNEP compte ?" onPress={() => router.navigate('/regles')} />}>Ton prono</SectionTitle>
+          <SectionTitle right={<TextLink label="Comment le SNEP compte ?" onPress={() => router.navigate('/faq?q=ventes')} />}>Ton prono</SectionTitle>
           <Card padding={16}>
             <View style={{ gap: 16 }}>
               {CHANNEL_SPECS.map((spec, i) => (

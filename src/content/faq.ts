@@ -1,5 +1,5 @@
-// Texte de la page « Règles » : l'infographie « Comment le SNEP compte » puis
-// les règles de points de Prems. BROUILLON À RELIRE avant publication.
+// Textes de la page FAQ : les questions-réponses (FAQ) puis les données des
+// infographies « Comment le SNEP compte ». BROUILLON À RELIRE avant publication.
 //
 // Partie SNEP : texte fourni par Léo (28/11/2026), complété par le brouillon du 25/11
 // (validé par Léo), mis en forme en infographie.
@@ -124,24 +124,142 @@ export const EXCLUDED: string[] = [
 ];
 export const TOP_ALBUMS_NOTE = "Le Top Albums classe des nouveautés : en général, des albums sortis depuis moins de 3 ans, dont au moins la moitié des titres sont nouveaux ou réenregistrés (les live et les best of y sont admis).";
 
-/** Partie « points sur Prems » : sera remplacée par l'infographie des règles de points. */
-export const SECTIONS: Section[] = [
+/**
+ * Les questions de la FAQ, par thème. Une réponse est une suite de paragraphes ;
+ * `visual` ajoute sous le texte une infographie de la page (voir faq.tsx).
+ * Pour ajouter une question : une entrée ici, avec un id unique (il sert de lien :
+ * /faq?q=id ouvre directement la question).
+ */
+export type FaqVisual = 'equation' | 'week' | 'channels' | 'streaming' | 'editions' | 'excluded' | 'points';
+export type FaqItem = { id: string; q: string; a: string[]; visual?: FaqVisual };
+export type FaqTopic = { title: string; items: FaqItem[] };
+
+export const FAQ: FaqTopic[] = [
   {
-    id: 'prono',
-    title: 'Ce que tu pronostiques',
-    source: 'FB',
-    blocks: [
-      { kind: 'p', text: "Pour chaque album, tu estimes ses ventes de 1re semaine telles que le SNEP les compte pour le Top Albums, en trois canaux : le physique, le téléchargement et le streaming converti en « équivalents ventes ». Ton total est la somme des trois." },
-      { kind: 'p', text: "Les pronos ferment la veille de la sortie à 23:59 (heure de Paris). Une fois les chiffres publiés, un modérateur les saisit et les points sont calculés." },
+    title: 'Le jeu',
+    items: [
+      {
+        id: 'prems',
+        q: "C'est quoi, Prems ?",
+        a: [
+          "Un jeu gratuit entre amis, sans mise : tu pronostiques les ventes de la 1re semaine des albums qui sortent en France, et tu compares ton flair à celui de tes potes dans des ligues.",
+        ],
+      },
+      {
+        id: 'prono',
+        q: 'Qu\'est-ce que je pronostique exactement ?',
+        a: [
+          "Pour chaque album, tu estimes ses ventes de 1re semaine telles que le SNEP les compte pour le Top Albums, en trois canaux : le physique, le téléchargement et le streaming converti en « équivalents ventes ». Ton total est la somme des trois.",
+        ],
+        visual: 'equation',
+      },
+      {
+        id: 'fermeture',
+        q: "Jusqu'à quand je peux faire ou modifier mon prono ?",
+        a: [
+          "Jusqu'à la veille de la sortie, 23:59 (heure de Paris). Tant que c'est ouvert, tu peux modifier ton prono autant que tu veux. Après, il est verrouillé.",
+          "Les pronos des autres joueurs restent cachés jusqu'à la fermeture : personne ne peut copier personne.",
+        ],
+      },
+      {
+        id: 'resultats',
+        q: 'Quand est-ce que je connais mes points ?',
+        a: [
+          "Le SNEP publie le classement le vendredi qui suit la 1re semaine. Un modérateur saisit alors les chiffres et les points sont calculés tout de suite.",
+          "Tu reçois un e-mail avec les chiffres, ton prono, tes points et ta place (désactivable dans Profil).",
+        ],
+      },
     ],
   },
   {
-    id: 'points',
-    title: 'Et les points ?',
-    source: 'FB',
-    blocks: [
-      { kind: 'p', text: "Chaque album rapporte jusqu'à 1 000 points. Plus ton total est proche du chiffre réel, plus il rapporte : 10 % trop haut ou 10 % trop bas, c'est pareil." },
-      { kind: 'p', text: "Quand le détail par canal est publié : 800 points pour le total, 200 points pour la répartition (la part du physique, du téléchargement et du streaming dans ton total). Quand seul le total est connu, les 1 000 points se jouent sur le total. Sans chiffre public, l'album ne rapporte rien." },
+    title: 'Les points',
+    items: [
+      {
+        id: 'points',
+        q: 'Comment sont calculés les points ?',
+        a: [
+          "Chaque album rapporte jusqu'à 1 000 points. Plus ton total est proche du chiffre réel, plus il rapporte : 10 % trop haut ou 10 % trop bas, c'est pareil. Même un prono très loin garde quelques points.",
+          "Quand le détail par canal est publié : 800 points pour le total, 200 points pour la répartition, c'est-à-dire la part du physique, du téléchargement et du streaming dans ton total.",
+        ],
+        visual: 'points',
+      },
+      {
+        id: 'total-seul',
+        q: 'Et si le SNEP ne publie que le total, ou rien du tout ?',
+        a: [
+          "Si seul le total est connu, les 1 000 points se jouent sur ton total : ta répartition ne compte pas.",
+          "Sans chiffre public, l'album ne rapporte de points à personne. Un album dont la sortie est annulée non plus.",
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Comment le SNEP compte',
+    items: [
+      {
+        id: 'semaine',
+        q: 'Quelle semaine est comptée ?',
+        a: ["Les 7 jours qui suivent la sortie, du vendredi au jeudi."],
+        visual: 'week',
+      },
+      {
+        id: 'ventes',
+        q: "Qu'est-ce qui compte comme une vente ?",
+        a: ["Trois canaux s'additionnent : le physique, le téléchargement et le streaming, converti en équivalents ventes."],
+        visual: 'channels',
+      },
+      {
+        id: 'streaming',
+        q: 'Comment le streaming est-il converti en ventes ?',
+        a: ["En gros, 1 500 streams font 1 vente, avec deux ajustements : le titre le plus écouté ne compte qu'à moitié, et les écoutes gratuites valent moins que celles des abonnés."],
+        visual: 'streaming',
+      },
+      {
+        id: 'editions',
+        q: 'Les éditions deluxe et les rééditions comptent-elles ?',
+        a: [],
+        visual: 'editions',
+      },
+      {
+        id: 'exclus',
+        q: "Qu'est-ce qui ne compte pas ?",
+        a: [],
+        visual: 'excluded',
+      },
+    ],
+  },
+  {
+    title: 'Ligues et compte',
+    items: [
+      {
+        id: 'ligues',
+        q: 'Comment créer ou rejoindre une ligue ?',
+        a: [
+          "Onglet Ligues : « Créer une ligue », puis partage le lien ou le code d'invitation à tes amis. Pour rejoindre une ligue, ouvre le lien reçu ou tape le code avec « J'ai un code ».",
+          "Tu peux être dans plusieurs ligues. Chaque ligue a son classement : touche des joueurs pour comparer vos points, album par album.",
+        ],
+      },
+      {
+        id: 'emails',
+        q: 'Quels e-mails est-ce que je reçois ?',
+        a: [
+          "Deux sortes, chacune désactivable dans Profil : quand les chiffres d'un album que tu as pronostiqué tombent, et quand un membre de tes ligues fait son prono sur un album que tu n'as pas encore pronostiqué.",
+        ],
+      },
+      {
+        id: 'mot-de-passe',
+        q: "J'ai oublié mon mot de passe",
+        a: [
+          "Sur l'écran de connexion, « Mot de passe oublié ? » : tu reçois un lien par e-mail pour en choisir un nouveau. Le lien est valable 1 heure et marche sur n'importe quel appareil.",
+        ],
+      },
+      {
+        id: 'supprimer',
+        q: 'Comment supprimer mon compte ?',
+        a: [
+          "Profil → « Supprimer mon compte ». Ton profil, tes pronos, tes points et tes ligues sont effacés définitivement.",
+        ],
+      },
     ],
   },
 ];
