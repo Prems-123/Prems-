@@ -1,0 +1,6 @@
+# Déploiement manuel (`npx vercel --prod`) : ne jamais envoyer les clés ni les fichiers générés.
+.env*
+!.env.example
+node_modules
+dist
+.expo
